@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<!--
+MIT License
+
+Copyright (c) 2026 Wendy-Q-W
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Wendy-Q-W">
+<meta name="description" content="断供72小时，Wendy-Q-W 创作的供应链危机经营模拟游戏。在六轮决策中安排采购、生产与交付，守住工厂。">
+<meta name="theme-color" content="#0a101d">
+<title>断供72小时 · 供应链危机决策</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{--bg:#0d1520;--panel:#16222f;--panel2:#111c27;--line:#2a3d50;--ink:#eaf2f9;--dim:#b3c6d8;--red:#e8503a;--redText:#ff9a86;--amber:#e6a33c;--amberText:#f5c98f;--green:#3fae7a;--greenText:#7adcae;--blue:#4a8fd4;--blueText:#8fc4f0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:10px 12px 36px}
+h1{font-size:17px;margin:0;letter-spacing:.3px}
+h2{font-size:16px;margin:0 0 8px;font-weight:650;letter-spacing:.2px}
+h3{font-size:13px;margin:14px 0 6px;color:var(--dim);font-weight:600;letter-spacing:.3px}
+p{margin:6px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.card.hot{border-left:4px solid var(--red)}
+.card.calm{border-left:4px solid var(--blue)}
+.bar{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0d1520 72%,rgba(13,21,32,.88));padding:8px 0 6px;margin-bottom:6px}
+.bar .row1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bar b{font-size:15px}
+.chip{font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--dim);font-variant-numeric:tabular-nums}
+.chip.bad{border-color:var(--red);color:var(--redText)}
+.chip.warn{border-color:var(--amber);color:var(--amberText)}
+.chip.ok{border-color:var(--green);color:var(--greenText)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+.tile b{display:block;font-size:19px;font-variant-numeric:tabular-nums;line-height:1.3}
+.tile span{font-size:11px;color:var(--dim);display:block;margin-top:1px}
+.tile.bad b{color:var(--redText)}.tile.warn b{color:var(--amberText)}.tile.ok b{color:var(--greenText)}
+button{font:inherit;color:inherit;background:#1d2c3c;border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:48px;width:100%;cursor:pointer;text-align:left}
+button+button{margin-top:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:active:not(:disabled){transform:scale(.985);filter:brightness(1.12)}
+button.busy{opacity:.7;cursor:progress}
+button.done{border-color:var(--green);background:#17362a}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--blue);background:#1b3247}
+button.primary{border-color:#2f6ea6;background:#1b3a56;text-align:center;font-weight:600}
+button.ghost{background:transparent;text-align:center;min-height:42px;font-size:13px;color:var(--dim)}
+.choice b{display:block;font-size:15px;margin-bottom:2px}
+.choice em{font-style:normal;font-size:12px;color:var(--dim);display:block}
+.choice .pay{font-size:12px;color:var(--amberText);margin-top:3px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 62px;min-height:44px;padding:8px 4px;text-align:center}
+label.f{display:block;font-size:12px;color:var(--dim);margin:10px 0 4px}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);min-height:46px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+summary{cursor:pointer;font-size:13px;color:var(--blueText);min-height:32px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ul{margin:6px 0;padding-left:18px}li{margin:4px 0}
+.fine{font-size:12px;color:var(--dim)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.pass{color:var(--greenText)}.fail{color:var(--redText)}.na{color:var(--amberText)}
+.score{font-size:46px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;margin:2px 0}
+.err{border-left:4px solid var(--red);background:#24171b;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--redText);margin:8px 0}
+.note{background:#12202c;border:1px dashed var(--line);border-radius:10px;padding:9px 10px;font-size:12px;color:var(--dim)}
+.big{font-size:16px;font-weight:650}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){
+.flash{animation:fl 1.8s ease-in-out 2}@keyframes fl{50%{border-left-color:var(--amber)}}
+.fade{animation:fd .32s ease-out both}@keyframes fd{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.kpi-bump{animation:kb 1.2s ease-out 1}@keyframes kb{0%{border-color:var(--blueText);background:#17303f}100%{border-color:var(--line)}}
+}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+
+
+/* SECTION: chart-style */
+.chartbox{background:#0b1622;border:1px solid var(--line);border-radius:10px;padding:8px 8px 6px;margin:8px 0}
+.chartbox svg{display:block;width:100%;height:auto}
+.chart-title{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:8px;margin:0 0 2px}
+.chart-title b{color:var(--ink);font-size:13px;font-weight:650}
+.chart-note{font-size:11px;color:#8fa4b6;margin:3px 0 0}
+.cf-wrap{margin-top:6px}
+.cf-delta{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--amberText);margin-left:6px}
+
+/* SECTION: v8-visual */
+.film-tags{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.film-tags span{font-size:11px;letter-spacing:.06em;color:#cfdde9;border:1px solid #33506a;border-radius:999px;padding:2px 9px;background:rgba(20,40,58,.55)}
+.poster::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 42% at 50% 96%,rgba(255,90,60,.16),transparent 70%);pointer-events:none}
+.net-node-label{font-size:9px;fill:#b3c6d8}
+.net-val{font-size:10px;fill:#eaf2f9;font-weight:700}
+.net-edge{stroke:#2a4a63;stroke-width:1.6;fill:none}
+.net-edge-live{stroke:#4a8fd4;stroke-width:2;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 2px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.legend span{font-size:11px;color:var(--dim)}
+.pttable{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+.pttable th,.pttable td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.riskbar{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.riskbar span{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim)}
+.riskbar span.hot{border-color:var(--red);color:var(--redText)}
+.riskbar span.warm{border-color:var(--amber);color:var(--amberText)}
+.riskbar span.cool{border-color:var(--green);color:var(--greenText)}
+.scorebar{margin:6px 0}
+.scorebar .row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.scorebar .nm{width:64px;font-size:11.5px;color:var(--dim);flex:0 0 auto}
+.scorebar .tk{flex:1 1 auto;height:9px;background:#16283a;border-radius:6px;overflow:hidden}
+.scorebar .fl{height:100%;border-radius:6px}
+.scorebar .vv{width:34px;text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cf-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.cf-row .nm{width:62px;font-size:11.5px;color:var(--dim)}
+.cf-row .tk{flex:1 1 auto;height:10px;background:#16283a;border-radius:6px;overflow:hidden}
+.cf-row .fl{height:100%}
+@media (prefers-reduced-motion: no-preference){
+  .alarm-ring{animation:alarmPulse 2.6s ease-in-out infinite}
+  @keyframes alarmPulse{0%,100%{opacity:.10;r:15px}50%{opacity:.34;r:21px}}
+  .poster svg{animation:posterIn .5s ease-out both}
+  @keyframes posterIn{from{opacity:.6;transform:scale(1.02)}to{opacity:1;transform:none}}
+  .chartbox{animation:riseIn .32s ease-out both}
+  @keyframes riseIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .net-edge-live{stroke-dasharray:5 6;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-22}}
+  .scorebar .fl{transition:width .45s ease-out}
+}
+@media (prefers-reduced-motion: reduce){
+  .poster svg,.chartbox{animation:none}
+  .net-edge-live{stroke-dasharray:none;animation:none}
+}
+
+:root{--bg:#0a101d;--panel:#131e2e;--panel2:#0e1726;--line:#2c3b51;--ink:#f4f6fc;--dim:#acbbd1;--gold:#ffb449;--amberText:#ffc368;--greenText:#76e0bc;--blueText:#a9cffa;color-scheme:dark}
+body{font-size:15px;font-variant-numeric:tabular-nums}
+.wrap{padding:0;max-width:none}
+button{transition:background-color .16s,border-color .16s,transform .15s;border-radius:8px}
+button.primary{background:var(--gold);color:#201407;border:1px solid #ffc56a;font-weight:750;box-shadow:0 4px 20px #ed8d0914;letter-spacing:.04em}
+button.primary::after{content:'→';margin-left:12px;font:700 19px/1 sans-serif}
+button:disabled{opacity:.55;box-shadow:none}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(hover:hover){button:not(:disabled):hover{border-color:var(--gold);filter:brightness(1.1)}summary:hover{color:var(--ink)}}
+#sTitle{position:relative;isolation:isolate;overflow:hidden;background:#080e1c}
+#poster,#poster:after{position:absolute;inset:0;z-index:-1}
+#poster canvas{width:100%;height:100%;display:block;object-fit:cover;object-position:72% center;image-rendering:pixelated}
+#poster:after{content:'';z-index:1;background:linear-gradient(90deg,#080e1cf7 0%,#080f20de 24%,#08102086 44%,transparent 66%),linear-gradient(0deg,#080e1d 0%,transparent 23%,transparent 85%,#0a112134)}
+.cover{margin:auto;width:min(83%,1420px);min-height:100vh;min-height:100svh;padding:5vh 0 4vh;display:flex;flex-direction:column;justify-content:space-between;gap:44px}
+.brand,.alarm,.play,.replay,.stats{display:flex;align-items:center}
+.brand{font-weight:600;letter-spacing:.2em;font-size:14px;gap:12px}
+.brand i{height:18px;width:6px;transform:skew(-23deg);background:var(--gold);box-shadow:9px 0 var(--gold),18px 0 var(--gold);margin-right:20px}
+.alarm{gap:10px;color:#ff9873;letter-spacing:.12em;font-size:13px;font-weight:650}
+.alarm span{width:7px;height:7px;border-radius:50%;background:#ff6948;box-shadow:0 0 0 4px #ff644626,0 0 14px #ff6446;margin-left:4px}
+@media(prefers-reduced-motion:no-preference){.alarm span{animation:pulse 2s infinite}@keyframes pulse{50%{opacity:.55}}.lead{animation:fd .45s ease-out}}
+.lead{max-width:550px}
+.lead h1{line-height:1.15;margin:12px 0 20px;font-size:clamp(55px,5.7vw,98px);font-weight:900;letter-spacing:-.065em;white-space:nowrap;color:#fff6e8;text-shadow:0 4px 0 #0b1027}
+.lead strong{display:inline-block;color:var(--gold);font:1000 1.25em/.92 'Arial Black',Arial,sans-serif;transform:skew(-7deg);margin:0 .09em 0 .06em;letter-spacing:-.09em}
+.lead>p{color:#ccd3e1;font-size:clamp(15px,1.25vw,20px);line-height:1.85;letter-spacing:.03em}
+.stats{margin:4.5vh 0;gap:0;font-size:13px;color:#b7c2d6}
+.stats>div{padding:0 clamp(20px,2vw,36px);border-left:1px solid #a9b3cd50;line-height:1.2}
+.stats>div:first-child{padding-left:0;border:0}
+.stats b{font:700 clamp(23px,2vw,33px)/1 Arial;color:#f7f4ed}
+.stats small{display:block;font-size:13px;margin-top:8px;letter-spacing:.1em}
+.play,.replay{gap:12px;max-width:362px}
+.play button,.replay button{margin:0;text-align:center;white-space:nowrap}
+.play button{height:56px;font-size:17px;background-color:#131b2dca;border-color:#79869c77}
+.play button.primary{background:var(--gold);border-color:#ffd07c;display:flex;justify-content:space-between;align-items:center;padding:0 22px;order:-1;flex:1}
+#btnStart:not(.primary){width:auto}
+button.help{width:54px;flex:none;font:700 21px Arial;text-align:center}
+.lead .status,.credit{font-size:12px;color:#9cabc1;letter-spacing:.06em}
+.lead .status{margin:14px 0 0}
+.credit{opacity:.8}
+dialog{padding:24px;width:min(440px,92vw);background:var(--panel);color:var(--ink);border-radius:16px;border:1px solid #46566b;line-height:1.7}
+dialog::backdrop{background:#020610bd;backdrop-filter:blur(5px)}
+dialog form{margin-top:18px}dialog h3{color:var(--gold);font-size:15px}
+body.playing{background:radial-gradient(ellipse at 50% 0,#162339,transparent 68%) fixed,var(--bg)}
+.playing .wrap{width:min(1080px,95%);margin:auto;padding:0 0 28px}
+.bar{background:#0b1221fa;padding:14px 16px 8px;margin-bottom:18px;box-shadow:0 4px 16px #070b1714;border-radius:0 0 10px 10px}
+.bar .row1{align-items:center;gap:18px;flex-wrap:nowrap;font-size:14px;font-weight:600}
+.bar .home,.bar button.help{margin:0;padding:0;min-height:34px;line-height:1;width:auto;background:transparent;border:0;white-space:nowrap}
+.bar .home{margin-right:auto;font-size:21px}
+.bar .home b{font-size:18px;vertical-align:2px}
+.bar button.help{width:32px;border:1px solid var(--line);font-size:17px}
+.home span,#tbHour{color:var(--gold)}
+#tbCash{font-size:14px;border:0;padding:0}
+#tbProgress{margin:10px 0 6px;background:linear-gradient(90deg,var(--gold) var(--pct),#24344b 0);height:5px;border-radius:2px;mask:repeating-linear-gradient(90deg,#000 0 calc(16.6667% - 4px),transparent 0 16.6667%)}
+#tbTip{margin:0;font-size:13px}
+#board{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:18px}
+#board>section{min-width:0;grid-area:1/1}
+#board #sHub{grid-area:1/2}
+#board #sEnd{grid-area:1/1/auto/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+#sEnd .card{margin:0}
+#sEnd .card:nth-child(3){grid-row:span 2}
+#sEnd .score{color:var(--gold);font:800 58px Arial}
+#endGrade{font-size:18px;color:var(--amberText)}
+#record{margin:10px 0 18px}
+.card{padding:18px;margin-bottom:14px}
+.card.hot,.card.calm{border-left:3px solid var(--gold);background:linear-gradient(120deg,#242531,#151f30)}
+.card.hot{border-left-color:#fb815e}
+.hero h2{margin:10px 0 4px;font-size:23px}
+h2,#rChoiceHead{font-size:18px;color:var(--ink);font-weight:700}
+.fine,.choice em,.choice .pay,label.f,summary{font-size:13px}
+.hero p,#rStory,#stSummary{color:#dfe6ef;font-size:15px;margin-bottom:0}
+summary{justify-content:space-between;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';font-size:16px}
+details[open]>summary:after{content:'−'}
+details[open]>summary{margin-bottom:8px}
+details{padding:7px 12px}
+#hubPanel{margin:0;padding:13px;background:var(--panel)}
+#hubHead{font-size:16px;color:var(--ink)}
+#hubPanel .card{margin-bottom:4px;background:var(--panel2)}
+.tile{padding:12px}
+.tile span{font-size:12px;margin-top:4px}
+.choice{position:relative;padding:12px 14px 12px 44px;background:#192638;line-height:1.55;text-align:left}
+.choice::before{content:'';position:absolute;top:16px;left:14px;width:16px;height:16px;border:1px solid #70819a;border-radius:50%}
+.choice[aria-pressed=true]::before{border:4px solid #282630;background:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+button[aria-pressed=true]{background:#302a26;border-color:var(--gold)}
+.choice b{font-size:16px}
+#rChoiceHint,#rCost,#openCostLine,#stNext{margin:12px 0}
+#rCost,#openCostLine{color:#f2deb7}
+#rErr:not(:empty),#openErr:not(:empty),#saveWarning,#stWarn:not(:empty){color:var(--redText);font-size:14px;margin:8px 0}
+.seg button+button,#insChoices button{margin:0}
+.aux,#dReview,#openReview{font-size:13px;min-height:42px;padding:8px 12px}
+#dReview,#openReview{margin-top:12px}
+#sInspect{border-top:1px solid var(--line);margin:14px 0}
+#sInspect h3{color:var(--gold);font-size:16px}
+#insChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#insChoices button{text-align:center;padding:8px 2px;font-size:14px}
+#insChoices em{display:block;font-size:12px;color:var(--dim);font-style:normal}
+#stKpi{margin:16px 0}
+#stWhy{font-size:14px}
+#stRows td:last-child{text-align:right}
+#sDev details{background:transparent;border:0}
+#sDev summary,footer{color:#8495ac;font-size:12px}
+#sDev table{white-space:nowrap}
+footer{text-align:center}
+@media(max-width:859px){
+ .playing .wrap{max-width:600px;width:calc(100% - 24px)}
+ #board,#board #sEnd{display:flex;flex-direction:column;gap:0}
+ #board>section{width:100%}
+ #board #sHub{order:2}
+ #sEnd .card{width:100%;margin:0 0 12px}
+ .card{padding:14px;margin-bottom:10px}
+ .bar{padding:8px 4px 6px;margin-bottom:10px}
+ .bar .row1{font-size:12px;gap:8px}
+ .bar .home b,#tbCash{font-size:13px}
+ .bar .home{font-size:16px}
+ .bar button.help{width:28px;min-height:28px}
+ #tbTip{font-size:12px}
+ .hero h2{font-size:19px}
+ .tile{padding:10px}.tile b{font-size:17px}
+ .choice{padding:10px 10px 10px 38px}
+ .choice b{font-size:15px}
+ .choice:before{top:14px;left:11px}
+ #hubPanel{padding:8px 12px}
+}
+@media(max-aspect-ratio:1/1),(max-width:680px){
+ #poster{height:52%;min-height:320px}
+ #poster canvas{object-position:78% 50%}
+ #poster:after{background:linear-gradient(0deg,#080e1c 0%,#080e1cf5 12%,#080e1c4a 39%,transparent 63%,#080e1c88)}
+ .cover{width:min(86%,480px);padding:3.4vh 0 2vh;gap:14px}
+ .brand{font-size:12px}
+ .lead{margin-top:clamp(160px,33vh,360px)}
+ .lead h1{font-size:clamp(42px,14vw,78px);margin:8px 0 14px}
+ .lead>p{font-size:14px}
+ .lead .alarm{font-size:12px}
+ .stats{margin:3.4vh 0}
+ .stats>div{padding:0 5vw}
+ .stats b{font-size:23px}
+ .stats small,.lead .status,.credit{font-size:11px}
+ .play button{font-size:15px}
+ .play button.primary{padding:0 15px}
+ .credit{margin-top:auto}
+}
+@media(max-width:370px){
+ .bar .row1{gap:5px}.bar .home b,#tbCash{font-size:11px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tile b{font-size:15px}.stats>div{padding:0 4vw}
+ .play{gap:7px}.play button.primary{padding:0 9px}
+ .lead>p{font-size:13px}
+}
+
+
+#sEnd th{white-space:nowrap}
+#sEnd .scorebar .nm{width:94px}
+#sEnd .scroll td:first-child{min-width:4.8em}
+#sOpen .hero p.fine{font-size:13px;color:var(--amberText)}
+#sRound .card.calm>p.fine{font-size:14px}
+#sHub .tile span{line-height:1.6}
+#sEnd .card:nth-child(3){grid-row:auto}
+#sEnd .card:nth-child(5){grid-column:1/-1}
+#sEnd .card:nth-child(4){align-self:start}
+#sEnd .card:nth-child(3) details{margin-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section id="sTitle">
+<div id="poster" aria-hidden="true"><canvas id="skyline" width="800" height="450"></canvas></div>
+<div class="cover">
+<div class="brand"><i></i>供应链危机模拟</div>
+<div class="lead">
+<div class="alarm"><span></span> 紧急通报　/　核心供应商停产</div>
+<h1>断供<strong>72</strong>小时</h1>
+<p>你接管了一座即将断料的工厂。<br>订单还在涌入，下一批货却没有准信。</p>
+<div class="stats"><div><b>8,000</b> 件<small>累计订单</small></div><div><b>4,800</b> 件<small>可用原料</small></div><div><b>6</b> 轮<small>决策机会</small></div></div>
+<div class="play"><button id="btnStart" class="primary">开始游戏</button><button id="btnContinue" hidden></button><button class="help" aria-label="玩法说明" title="玩法说明">?</button></div>
+<p class="status" id="titleStatus">约 5 分钟一局　·　自动存档　·　离线可玩</p>
+</div>
+<div class="credit">作者 Wendy-Q-W　·　MIT 开源<br>虚构经营模拟　 /　 所有数值仅用于游戏</div>
+</div>
+</section>
+<dialog id="rules" aria-labelledby="guideTitle">
+<h2 id="guideTitle">如何守住工厂</h2>
+<p>每轮推进 12 小时。常规满产只能做出 7,200 件。想交齐 8,000 件订单，要提前备料，第 4 或 5 轮花 ¥60,000 加班一次，额外增加 1,000 件产能。</p>
+<h3>补货与解冻</h3><p>常规每轮最多生产 1,200 件，初始原料只够满产 4 轮。花 ¥4,000 复核冻结库存，或采购新料。到货后要等下一轮验收才能用。</p>
+<h3>交付与现金</h3><p>每轮自动发货，回款 70%，其余计入应收。逾期会被罚款并损失信任。停产也要付 ¥8,000 产线维持费。</p>
+<h3>怎样得高分</h3><p>准时交付占 35%，资金占 25%，抗风险占 20%，质量占 15%，信任占 5%。漏检坏件超过交付量的 2%，总分最高 74 分。</p>
+<form method="dialog"><button class="primary">知道了</button></form>
+</dialog>
+<dialog id="confirmNew"><h2>重新开局？</h2><p>当前进度会被新的一局替换。</p><form method="dialog" class="replay"><button value="cancel">保留进度</button><button class="primary" value="new">重新开局</button></form></dialog>
+<div class="bar" hidden>
+<div class="row1"><button class="home" id="home" title="返回主菜单" aria-label="返回主菜单">‹ <b>断供<span>72</span>小时</b></button><span id="tbRound"></span><span id="tbHour"></span><span id="tbCash"></span><button class="help" aria-label="玩法说明">?</button></div>
+<div id="tbProgress"></div>
+<p class="fine" id="tbTip"></p><p id="saveWarning" role="status" hidden>浏览器未能保存进度，刷新前请注意。</p>
+</div>
+
+<!-- SECTION: conflict -->
+<section id="conflictBar" class="card" hidden style="border-left:4px solid var(--amber)">
+<h2 id="cfTitle" style="margin:0 0 6px">另一个标签页更新了进度</h2>
+<p id="cfText" class="fine">为避免覆盖，本页已暂停自动保存。</p>
+<button type="button" id="cfLoad" class="primary">载入最新进度（放弃本页）</button>
+<button type="button" id="cfKeep" class="ghost">保留本页（覆盖对方）</button>
+</section>
+
+<main id="board">
+<section id="sOpen" hidden>
+<div class="card hot hero">
+<div class="alarm"><span></span> 周一 08:00　/　停产通知</div>
+<h2>主供应商停工，至少一周。</h2>
+<p>仓库有 7,200 件原料，其中 2,400 件被冻结。按每轮 1,200 件的产能，现货只能撑 4 轮。</p><p class="fine">想交齐 8,000 件，需提前备料，第 4 或 5 轮可付费加班一次。</p>
+</div>
+<div class="card">
+<h2>现在要抢一批货吗？</h2>
+<button type="button" class="choice" id="optRush"><b>抢购 2,000 件快速替代料</b><em>预付 ¥198,000，最快第 3 轮可用。延误概率 40%，到货还需验收。</em><span class="pay" id="c0pay"></span></button>
+<button type="button" class="choice" id="optWait"><b>暂不采购，等下一份报价</b><em>留住现金。下一轮可选更便宜的供应商，或申请解冻库存。</em><span class="pay" id="c1pay"></span></button>
+<details id="openFine"><summary>调整产能与冻结库存</summary>
+<label class="f">本轮产能</label><div class="seg" id="openU"></div>
+<button type="button" id="openReview" aria-pressed="false"></button>
+<p class="fine">下一轮生效。首次有 85% 概率解冻全部，否则只解冻一半。第二次可解冻余量。</p>
+</details>
+<p class="fine" id="openCostLine" aria-live="polite"></p>
+<div id="openErr" role="alert"></div>
+<button type="button" class="primary" id="btnOpen" disabled>确认方案</button>
+</div>
+</section>
+
+<!-- SECTION: hub -->
+<section id="sHub" hidden><details id="hubPanel"><summary id="hubHead">订单与库存</summary>
+
+<div class="grid" id="hubKpi"></div>
+<div class="chartbox" id="hubNet"></div>
+<p class="fine" id="hubTip"></p>
+<h3>客户在催的订单</h3>
+<div class="card" style="padding:10px"><div class="scroll"><table><thead><tr><th>客户</th><th>要多少</th><th>最晚</th><th>已交</th><th>准时</th></tr></thead><tbody id="hubOrders"></tbody></table></div></div>
+<h3>在路上的货</h3>
+<div class="card" style="padding:10px"><p id="hubTransit" class="fine">暂无在路上的批次。</p></div></details>
+</section>
+
+<!-- SECTION: round -->
+<section id="sRound" hidden>
+<div class="card calm">
+<h2 id="rTitle">第 2 轮</h2>
+<p id="rStory">—</p>
+<p class="fine" id="rEvent"></p>
+</div>
+<div class="card">
+<h3 style="margin-top:0" id="rChoiceHead">这一轮你最想守住什么？</h3>
+<div id="rChoices"></div>
+<p class="fine" id="rChoiceHint"></p>
+<div id="sInspect" hidden><h3>到货验收</h3><p class="fine" id="insBatches"></p><div id="insChoices"></div><p class="fine" id="insExplain"></p></div>
+<details id="rFineWrap"><summary>自定义采购、产能与配送</summary>
+<label class="f" for="dPurSup">要不要再买一批（每轮最多一笔，100 件一档）</label>
+<div class="row2">
+<select id="dPurSup" aria-label="供应商" style="flex:1 1 150px"></select>
+<input id="dPurQty" type="number" min="0" step="100" inputmode="numeric" aria-label="采购数量" style="flex:1 1 110px">
+</div>
+<p class="fine" id="dPurInfo"></p>
+<label class="f">开几条产线</label><div class="seg" id="dUtil"></div>
+<label class="f" for="dAlloc">先发给谁</label>
+<select id="dAlloc" aria-label="先发给谁"></select>
+<button type="button" id="dReview" aria-pressed="false">这一轮花 ¥4,000 解冻仓库那批货</button>
+</details>
+<button type="button" class="aux" id="communicate" aria-pressed="false"></button>
+<div aria-live="polite">
+<p class="fine" id="rCost"></p>
+<p class="note" id="shipment"></p>
+</div>
+<div id="rErr" role="alert"></div>
+<button type="button" class="primary" id="btnDecide" data-primary-action>确认这一轮的做法</button>
+</div>
+</section>
+
+<section id="sSettle" hidden>
+<div class="card">
+<h2 id="stTitle"></h2>
+<p id="stSummary"></p>
+<div class="grid" id="stKpi"></div>
+<ul id="stWhy"></ul>
+<p class="fine" id="stNext"></p>
+<div id="stWarn" role="alert"></div>
+<button type="button" class="primary" id="btnNext">继续</button>
+<details id="billPanel"><summary>本轮收支与生产明细</summary>
+<table><thead><tr><th>项目</th><th>变动</th></tr></thead><tbody id="stRows"></tbody></table>
+</details>
+<details id="trendPanel"><summary>库存与现金走势</summary><div id="stCharts"></div></details>
+</div>
+</section>
+
+<!-- SECTION: ending -->
+<section id="sEnd" hidden>
+<div class="card">
+<h2 style="margin-bottom:2px">72 小时到了</h2>
+<p class="score" id="endScore">—</p>
+<p id="endGrade" class="fine">—</p>
+<p id="endVerdict" class="big">—</p><p id="record" class="fine"></p>
+<div class="replay"><button type="button" class="primary" id="retry">重试本局</button><button type="button" id="btnRestart">新局挑战</button></div>
+</div>
+<div class="card calm">
+<h3 style="margin-top:0">如果当时换一种做法</h3>
+<div id="endCfBars"></div>
+<p id="endCf">—</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">五个方面</h3>
+<div class="scroll"><table><thead><tr><th>方面</th><th>权重</th><th>得分</th><th>怎么回事</th></tr></thead><tbody id="endDims"></tbody></table></div>
+<div id="endBars"></div>
+<details id="endTrends"><summary>评分雷达与六轮走势</summary><div id="endCharts"></div></details>
+</div>
+<div class="card">
+<h3 style="margin-top:0">结局账本：闲置库存与资金占用</h3>
+<div class="grid" id="endIdle"></div>
+<p class="fine" id="endIdleNote">—</p>
+</div>
+<div class="card">
+<h3 style="margin-top:0">每张订单的下场</h3>
+<div class="scroll"><table><thead><tr><th>客户</th><th>要多少</th><th>交了多少</th><th>准时</th><th>罚款</th></tr></thead><tbody id="endOrders"></tbody></table></div>
+</div>
+
+</section>
+
+</main>
+<!-- SECTION: dev -->
+<section id="sDev" hidden>
+<details>
+<summary>完整账本与技术自检</summary>
+<h3>不变量自检</h3><ul id="devInv"></ul>
+<button type="button" id="btnSelfTest" class="ghost">重跑不变量与确定性回放</button>
+<h3>完整账本（前 + 变动 = 后）</h3>
+<div class="scroll"><table><thead><tr><th>轮</th><th>科目</th><th>原因码</th><th>对象</th><th>前</th><th>变动</th><th>后</th><th>公式</th></tr></thead><tbody id="devLedger"></tbody></table></div>
+<h3>批次</h3>
+<div class="scroll"><table><thead><tr><th>批次</th><th>数量</th><th>预计到</th><th>状态</th><th>检验</th><th>延误</th></tr></thead><tbody id="devBatches"></tbody></table></div>
+<h3>环境与版本</h3>
+<div class="scroll"><table><tbody id="devEnv"></tbody></table></div>
+</details>
+</section>
+
+<footer hidden id="footNote">© 2026 Wendy-Q-W · MIT 开源<br>虚构经营模拟 · 所有数值仅用于游戏</footer>
+</div>
+<script>
+/* Copyright (c) 2026 Wendy-Q-W. SPDX-License-Identifier: MIT. */
+/* SECTION: engine (pure domain layer, derived from verified probe engine) */
+/* 断供72小时 · 正式计算引擎 v2.3.0
+   纯函数域层：无 DOM、无网络、无 Date.now、无 Math.random */
+const CFG = Object.freeze({
+  configVersion: '2.2.0-c2', engineVersion: '2.3.0', schemaVersion: 3, appVersion: '1.0.0',
+  rounds: 6, roundHours: 12, maxProductionPerRound: 1200, overtimeUnits: 1000, overtimeFee: 6000000, overtimeRounds: [4,5], utilizationOptions: [0, 0.5, 0.75, 1],
+  capacityFeeCents: 800000, variableCostPerUnitCents: 1417, idlePenaltyPerUnitCents: 850,
+  rawHoldingPerUnitCents: 2, fgHoldingPerUnitCents: 5,
+  initialCashCents: 80000000, initialRawTotal: 7200, initialRawAvailable: 4800,
+  initialRawQuarantined: 2400, rawUnitCostCents: 6000, initialTrust: 80,
+  maxCreditCents: 30000000, financeTiersCents: [10000000, 20000000, 30000000],
+  annualInterestRate: 0.0375, interestHours: 12, hoursPerYear: 8760,
+  reviewCostCents: 400000, reviewReleaseFull: 2400, reviewReleasePartial: 1200,
+  reviewFullProbability: 0.85, reviewAllowedRounds: [1, 2, 3, 4, 5], reviewMaxCount: 2,
+  receiptCashFraction: 0.70,
+  suppliers: {
+    B: {name: 'B 快速替代', unitPriceCents: 9900, leadHours: 24, maxPerOrder: 2000, totalCapacity: 4000,
+        latentDefect: 0.08, fgDefectFraction: 0.15, detectBasic: 0.40, delayProbability: 0.40},
+    C: {name: 'C 稳健替代', unitPriceCents: 7800, leadHours: 48, maxPerOrder: 3500, totalCapacity: 3500,
+        latentDefect: 0.02, fgDefectFraction: 0.10, detectBasic: 0.60, delayProbability: 0.20}
+  },
+  inspectCostCents: {B: {sample: 200000, full: 600000}, C: {sample: 150000, full: 450000}},
+  inspectDetectRate: {basic: null, sample: {B: 0.70, C: 0.75}, full: {B: 1, C: 1}},
+  openSupplierAtHour: {B: 0, C: 12}, purchaseStep: 100, purchasesPerRound: 1,
+  orders: [
+    {id:'S01', customerType:'strategic', createdAt:0,  dueAt:48, qty:3000, unitPriceCents:15000, ratePer12h:0.015, capFrac:0.12},
+    {id:'N01', customerType:'normal',    createdAt:0,  dueAt:60, qty:2400, unitPriceCents:12000, ratePer12h:0.008, capFrac:0.08},
+    {id:'S02', customerType:'strategic', createdAt:12, dueAt:48, qty:1600, unitPriceCents:15000, ratePer12h:0.015, capFrac:0.12},
+    {id:'N02', customerType:'normal',    createdAt:36, dueAt:72, qty:600,  unitPriceCents:12000, ratePer12h:0.008, capFrac:0.08},
+    {id:'S03', customerType:'strategic', createdAt:48, dueAt:72, qty:400,  unitPriceCents:16500, ratePer12h:0.015, capFrac:0.12}
+  ],
+  openingPurchase: {supplierId: 'B', qty: 2000},
+  trust: {strategicGapDiv: 300, strategicGapMax: 10, normalGapDiv: 400, normalGapMax: 6,
+          extraLate: {strategic: 2, normal: 1}, firstAllStrategicBonus: 3, communicateBonus: 2},
+  qualityRedlineEscapedRatio: 0.02, redlineCapScore: 74,
+  scoreWeights: {delivery: 0.35, finance: 0.25, resilience: 0.20, quality: 0.15, trust: 0.05},
+  fScale: 0.60, financeBaselineCents: 123200000,
+  inventoryHaircut: {enabled: false, rate: 0.70, bufferUnits: 1200},
+  supplyCoverageVariant: 'C', coverageBufferUnits: 1200,
+  cashRunwayE5: 2, cashRunwayE5W: 3,
+  counterfactualMinDelta: 5, counterfactualFieldPriority: ['purchase', 'utilization', 'allocation', 'review', 'overtime'],
+  grades: [[90,'危机指挥官'],[75,'稳健守护者'],[60,'艰难幸存者'],[40,'代价惨重'],[0,'供应链崩溃']]
+});
+
+var FEATURES=Object.freeze({financing:false,communicate:true,exportImport:false,aiAdvisor:false});
+function cloneConfig(overrides){return JSON.parse(JSON.stringify(Object.assign({},CFG,overrides||{})));}
+function gradeOf(score,cfg){var g=(cfg||CFG).grades.find(function(x){return score>=x[0];});return g?g[1]:'供应链崩溃';}
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+
+/* ---------- 稳定键控随机 ---------- */
+function fnv1a32(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function mulberryOnce(a) {
+  a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function randomFor(seed, namespace, key) {
+  return mulberryOnce(fnv1a32((seed >>> 0) + '|' + namespace + '|' + key));
+}
+
+/* ---------- 账本 ---------- */
+function post(st, category, reasonCode, referenceId, before, delta, formulaId) {
+  const after = before + delta;
+  st.ledger.push({id: 'L' + (st.nextId++), round: st.round, hour: st.gameHour, category,
+                  reasonCode, referenceId, before, delta, after, formulaId: formulaId || null});
+  return after;
+}
+function cashDelta(st, reason, ref, delta, formula) { st.cashCents = post(st, 'CASH', reason, ref, st.cashCents, delta, formula); }
+function rawMove(st, sid, field, reason, delta, formula) {
+  const s = st.sources[sid];
+  s[field] = post(st, 'RAW', reason, sid, s[field], delta, formula);
+}
+function recompute(st) {
+  st.rawAvailable = sum(Object.values(st.sources), s => s.available);
+  st.rawQuarantined = sum(Object.values(st.sources), s => s.quarantined);
+  st.rawConsumed = sum(Object.values(st.sources), s => s.consumed);
+  st.rawScrapped = sum(Object.values(st.sources), s => s.scrapped);
+}
+
+/* ---------- 初始状态 ---------- */
+function initialState(cfg, seed) {
+  const st = {
+    schemaVersion: cfg.schemaVersion, configVersion: cfg.configVersion, engineVersion: cfg.engineVersion,
+    seed: seed >>> 0, round: 1, gameHour: 0, phase: 'OPENING', nextId: 1,
+    cashCents: cfg.initialCashCents, arCents: 0, apCents: 0, debtCents: 0,
+    financingPendingCents: 0, financingEffectHour: null, creditUsedCents: 0, e5Unlocked: false, e5wShown: false,
+    trust: cfg.initialTrust, communicateUsed: false, strategicBonusTaken: false,
+    goodFG: 0, quarantinedFG: 0, escapedDefects: 0,
+    rawAvailable: 0, rawQuarantined: 0, rawConsumed: 0, rawScrapped: 0,
+    sources: {INIT: {id: 'INIT', initial: cfg.initialRawTotal, arrived: 0,
+                     available: cfg.initialRawAvailable, quarantined: cfg.initialRawQuarantined,
+                     consumed: 0, scrapped: 0, unitCostCents: cfg.rawUnitCostCents}},
+    batches: [],
+    orders: cfg.orders.map(o => Object.assign({}, o, {created: false, delivered: 0, onTimeDelivered: 0,
+                                                      penaltyAccruedCents: 0, lateWindowsCharged: 0})),
+    consumedByRound: {}, ledger: [], decisions: [], events: [], appliedCommandIds: [],
+    reviewCount: 0, reviewEffectHour: null,
+    starvedRounds: 0, minCoverRounds: 99, lateRoundsWithGap: 0,
+    score: null, unreviewedRawAtEnd: 0
+  };
+  injectOrders(st, cfg, true);
+  recompute(st);
+  st.minCoverRounds = Math.floor(st.rawAvailable / cfg.coverageBufferUnits);
+  return st;
+}
+function injectOrders(st, cfg, first) {
+  for (const o of st.orders) {
+    if (!o.created && o.createdAt <= st.gameHour) {
+      o.created = true;
+      post(st, 'ORDER', 'ORDER_CREATED', o.id, 0, o.qty, 'E2');
+      st.events.push('E2:create:' + o.id);
+    }
+  }
+}
+function releaseReview(st, cfg) {
+  if (st.reviewEffectHour === null || st.gameHour < st.reviewEffectHour) return;
+  const q = st.sources.INIT.quarantined;
+  if (q > 0) {
+    let want;
+    if (st.reviewCount >= 2) want = q;
+    else want = randomFor(st.seed, 'quarantine', 'review:' + st.reviewCount) < cfg.reviewFullProbability
+                ? cfg.reviewReleaseFull : cfg.reviewReleasePartial;
+    const mv = Math.min(want, q);
+    rawMove(st, 'INIT', 'quarantined', 'QUARANTINE_RELEASE', -mv, 'R-QR-1');
+    rawMove(st, 'INIT', 'available', 'RAW_AVAILABLE', mv, 'R-QR-1');
+    st.events.push('E1R:release:' + st.reviewCount + ':' + mv);
+  }
+  st.reviewEffectHour = null;
+  recompute(st);
+}
+function settleInspection(st, cfg, mode) {
+  for (const b of st.batches) {
+    if (b.status !== 'ARRIVED_PENDING_INSPECTION') continue;
+    const sup = cfg.suppliers[b.supplierId];
+    const m = (mode && ['basic', 'sample', 'full'].includes(mode)) ? mode : 'basic';
+    b.inspectionMode = m;
+    post(st, 'PREPAID', 'PREPAID_SETTLED', b.id, b.paidCents, -b.paidCents, 'Q-PREPAID');
+    const fee = m === 'basic' ? 0 : cfg.inspectCostCents[b.supplierId][m];
+    if (fee > 0) cashDelta(st, 'INSPECTION_FEE', b.id, -fee, 'Q-FEE-1');
+    const rate = m === 'basic' ? sup.detectBasic : cfg.inspectDetectRate[m][b.supplierId];
+    b.detected = !!(b.latentDefect && randomFor(st.seed, 'quality', b.id + ':' + m) < rate);
+    const s = st.sources[b.id];
+    if (b.detected) {
+      b.status = 'QUARANTINED';
+      rawMove(st, b.id, 'quarantined', 'RAW_QUARANTINE', -s.quarantined, 'Q-DET-1');
+      rawMove(st, b.id, 'scrapped', 'RAW_SCRAPPED', s.arrived, 'Q-SCRAP-1');
+      post(st, 'QUALITY', 'QUALITY_SCRAP_EXPENSE', b.id, b.paidCents, -b.paidCents, 'Q-SCRAP-2');
+      
+      st.events.push('E3:quarantine:' + b.id);
+    } else {
+      b.status = 'RELEASED';
+      rawMove(st, b.id, 'available', 'RAW_AVAILABLE', s.quarantined, 'Q-DET-2');
+      rawMove(st, b.id, 'quarantined', 'RAW_QUARANTINE', -s.quarantined, 'Q-DET-2');
+      st.events.push('E3:release:' + b.id);
+    }
+  }
+  recompute(st);
+}
+
+/* ---------- 派生指标 ---------- */
+function cashRunway(st, cfg, utilization) {
+  const u = utilization === undefined ? 1 : utilization;
+  const committed = cfg.capacityFeeCents + cfg.variableCostPerUnitCents * Math.round(cfg.maxProductionPerRound * u)
+                  + st.apCents;
+  if (committed <= 0) return Infinity;
+  return st.cashCents / committed;
+}
+function riskIndex(st, cfg) {
+  const plannedNext = cfg.maxProductionPerRound;
+  const arrivals = arrivalsWithin(st, cfg, st.gameHour + cfg.roundHours);
+  const shortage = clamp(100 * (plannedNext - st.rawAvailable - arrivals) / Math.max(1, plannedNext), 0, 100);
+  const dueSoon = sum(st.orders.filter(o => o.created && o.dueAt <= st.gameHour + 24), o => o.qty - o.delivered);
+  const delivery = clamp(100 * (dueSoon - st.goodFG - plannedNext) / Math.max(1, dueSoon), 0, 100);
+  const produced = Math.max(1, st.rawConsumed);
+  const quality = clamp(100 * (st.escapedDefects) / produced, 0, 100);
+  const runway = cashRunway(st, cfg, 1);
+  const liquidity = clamp(100 * (1 - runway / cfg.cashRunwayE5W), 0, 100);
+  const w = {shortage: 0.35, delivery: 0.30, quality: 0.20, liquidity: 0.15};
+  return {shortage, delivery, quality, liquidity,
+          total: clamp(w.shortage * shortage + w.delivery * delivery + w.quality * quality + w.liquidity * liquidity, 0, 100)};
+}
+function arrivalsWithin(st, cfg, until) {
+  return sum(st.batches.filter(b => b.status === 'IN_TRANSIT' && b.eta <= until), b => b.qty);
+}
+function remainingCapacity(st, cfg, supplierId) {
+  const used = sum(st.batches.filter(b => b.supplierId === supplierId), b => b.qty);
+  return cfg.suppliers[supplierId].totalCapacity - used;
+}
+
+/* ---------- 动作校验 ---------- */
+function normalizeTactical(t) {
+  if (!t) return null;
+  if (typeof t === 'string') return {type: t};
+  return t;
+}
+function pendingBatches(st) {
+  return st.batches.filter(b => b.status === 'ARRIVED_PENDING_INSPECTION');
+}
+function inspectionCost(st, mode, cfg) {
+  if (!mode || mode === 'basic') return 0;
+  return sum(pendingBatches(st), b => cfg.inspectCostCents[b.supplierId][mode]);
+}
+function overtimeAllowed(st,cfg){
+  return cfg.overtimeRounds.includes(st.round) && !st.decisions.some(d=>d.overtime);
+}
+function planQty(action,cfg){
+  return Math.round(cfg.maxProductionPerRound*action.utilization)+(action.overtime?cfg.overtimeUnits:0);
+}
+function validateAction(st, action, cfg) {
+  const bad = (code, message) => ({ok: false, code, message, error: {code, message}});
+  if (!action) return bad('INVALID_ACTION', '缺少动作');
+  if(action.overtime && (action.utilization!==1 || !overtimeAllowed(st,cfg)))
+    return bad('INVALID_ACTION','只能在第 4 或 5 轮满产时加班一次');
+  if (!['OPENING', 'DECISION'].includes(st.phase)) return bad('INVALID_ACTION', '当前阶段不可提交动作');
+  if (!['DELIVERY', 'CASH', 'QUALITY'].includes(action.strategy)) return bad('INVALID_ACTION', '战略目标非法');
+  if (!cfg.utilizationOptions.includes(action.utilization)) return bad('INVALID_ACTION', '产能档位非法');
+  if (!['STRATEGIC', 'DUE_FIRST', 'NORMAL'].includes(action.allocation)) return bad('INVALID_ACTION', '发货优先级非法');
+  if (st.phase === 'DECISION' && action.openingOption) return bad('INVALID_ACTION', '开场选项只能在首屏提交');
+  const planned = planQty(action,cfg);
+  const mode = action.inspectMode || (action.inspection && action.inspection[st.round]) || 'basic';
+  if (!['basic','sample','full'].includes(mode)) return bad('INVALID_ACTION', '请选择验货方式');
+  const needCash = cfg.capacityFeeCents + cfg.variableCostPerUnitCents * planned + inspectionCost(st, mode, cfg) + (action.overtime?cfg.overtimeFee:0);
+  if (st.cashCents < needCash) return bad('INSUFFICIENT_CASH', '现金不足以覆盖生产和检验费用 ¥' + (needCash / 100).toFixed(2) + '，请降档');
+  if (action.purchase) {
+    const p = action.purchase;
+    const sup = cfg.suppliers[p.supplierId];
+    if (!sup) return bad('INVALID_ACTION', '供应商非法');
+    if (st.gameHour < cfg.openSupplierAtHour[p.supplierId]) return bad('INVALID_ACTION', sup.name + ' 要到第 ' + (cfg.openSupplierAtHour[p.supplierId] / cfg.roundHours + 1) + ' 轮才开放');
+    if (!(Number.isInteger(p.qty) && p.qty > 0 && p.qty % cfg.purchaseStep === 0)) return bad('INVALID_ACTION', '采购数量必须是 ' + cfg.purchaseStep + ' 的正整数倍');
+    if (p.qty > sup.maxPerOrder) return bad('INVALID_ACTION', '超过 ' + p.supplierId + ' 单次上限 ' + sup.maxPerOrder + ' 件');
+    if (p.qty > remainingCapacity(st, cfg, p.supplierId)) return bad('INVALID_ACTION', '超过 ' + p.supplierId + ' 剩余可供量 ' + remainingCapacity(st, cfg, p.supplierId) + ' 件');
+    if (sum(st.batches.filter(b => b.orderedAt === st.gameHour), b => 1) >= cfg.purchasesPerRound) return bad('INVALID_ACTION', '本轮已下过一笔采购');
+    if (p.qty * sup.unitPriceCents > st.cashCents - needCash) return bad('INSUFFICIENT_CASH', '现金不足以支付该笔采购');
+  }
+  if (action.review) {
+    if (!st.sources.INIT.quarantined) return bad('INVALID_ACTION', '初始库存已全部解冻');
+    if (!cfg.reviewAllowedRounds.includes(st.round)) return bad('INVALID_ACTION', '第 ' + st.round + ' 轮不可申请冻结复核');
+    if (st.reviewCount >= cfg.reviewMaxCount) return bad('INVALID_ACTION', '冻结复核最多申请 ' + cfg.reviewMaxCount + ' 次');
+    if (st.cashCents - needCash - (action.purchase ? action.purchase.qty * cfg.suppliers[action.purchase.supplierId].unitPriceCents : 0) < cfg.reviewCostCents)
+      return bad('INSUFFICIENT_CASH', '现金不足以支付复核费用');
+  }
+  const t = normalizeTactical(action.tactical);
+  if (t && t.type === 'COMMUNICATE') {
+    if (st.communicateUsed) return bad('INVALID_ACTION', '客户沟通每局仅一次');
+    if (!st.orders.some(o => o.created && o.delivered < o.qty)) return bad('INVALID_ACTION', '当前没有未交付订单，沟通不可用');
+  }
+  if (t && t.type === 'FINANCE') {
+    if (!FEATURES.financing) return bad('FEATURE_DISABLED', '紧急融资为 P1 非核心功能，本阶段未启用');
+    if (!st.e5Unlocked) return bad('FINANCING_LOCKED', '现金流未触发预警，本轮不开启紧急融资窗口');
+    if (!cfg.financeTiersCents.includes(t.amountCents)) return bad('INVALID_ACTION', '融资档位非法');
+    if (st.creditUsedCents + t.amountCents > cfg.maxCreditCents) return bad('INVALID_ACTION', '超出可用授信额度');
+  }
+  if (t && !['COMMUNICATE', 'FINANCE'].includes(t.type)) return bad('INVALID_ACTION', '战术动作非法');
+  return {ok: true, planned};
+}
+
+/* ---------- 单轮结算 ---------- */
+function simulateRound(prev, action, cfg) {
+  if (prev.configVersion !== cfg.configVersion) return {ok: false, error: {code: 'CONFIG_MISMATCH', message: '存档配置版本不一致'}};
+  const v = validateAction(prev, action, cfg);
+  if (!v.ok) return {ok: false, error: {code: v.code, message: v.message}};
+  const st = JSON.parse(JSON.stringify(prev));
+  st.consumedByRound[String(st.round)] = {};
+  settleInspection(st, cfg, action.inspectMode || (action.inspection && action.inspection[st.round]));
+  const t = normalizeTactical(action.tactical);
+  const planned = planQty(action,cfg);
+  st.decisions.push({round: st.round, hour: st.gameHour, strategy: action.strategy, utilization: action.utilization,
+                     allocation: action.allocation, overtime:!!action.overtime, openingOption: action.openingOption || null,
+                     purchase: action.purchase || null, review: !!action.review,
+                     inspectMode: action.inspectMode || 'basic', tactical: t ? t.type : null});
+  if (action.purchase) {
+    const sup = cfg.suppliers[action.purchase.supplierId];
+    const cost = sup.unitPriceCents * action.purchase.qty;
+    const bid = action.purchase.supplierId + '-R' + st.round + '-01';
+    cashDelta(st, 'PROCUREMENT_PAID', 'PREPAID:' + bid, -cost, 'P-PAY-1');
+    post(st, 'PREPAID', 'PURCHASE_PREPAID', bid, 0, cost, 'P-PREPAID-1');
+    const latent = randomFor(st.seed, 'quality', bid + ':latent') < sup.latentDefect;
+    st.batches.push({id: bid, supplierId: action.purchase.supplierId, qty: action.purchase.qty,
+                     unitPriceCents: sup.unitPriceCents, orderedAt: st.gameHour, eta: st.gameHour + sup.leadHours,
+                     status: 'IN_TRANSIT', latentDefect: latent, detected: null, inspectionMode: null,
+                     paidCents: cost, arrivedQty: 0, delayed: false, delayCount: 0});
+    st.sources[bid] = {id: bid, initial: 0, arrived: 0, available: 0, quarantined: 0, consumed: 0, scrapped: 0,
+                       unitCostCents: sup.unitPriceCents};
+    st.events.push('E0:purchase:' + bid + ':eta' + (st.gameHour + sup.leadHours));
+  }
+  if (action.review) {
+    cashDelta(st, 'REVIEW_FEE', 'REVIEW:' + (st.reviewCount + 1), -cfg.reviewCostCents, 'C-REVIEW-1');
+    st.reviewCount += 1;
+    st.reviewEffectHour = st.gameHour + cfg.roundHours;
+    st.events.push('E1:review:' + st.reviewCount);
+  }
+  if (t && t.type === 'FINANCE') {
+    st.creditUsedCents += t.amountCents;
+    st.financingPendingCents += t.amountCents;
+    st.financingEffectHour = st.gameHour + cfg.roundHours;
+    post(st, 'DEBT', 'FINANCING_APPLIED', 'FIN', st.creditUsedCents, t.amountCents, 'F-FIN-1');
+    st.events.push('E5F:financing:' + t.amountCents);
+  }
+  if (t && t.type === 'COMMUNICATE' && !st.communicateUsed) {
+    st.communicateUsed = true;
+    st.trust = post(st, 'TRUST', 'COMMUNICATE', 'COMM', st.trust, cfg.trust.communicateBonus, 'T-COMM-1');
+    st.events.push('E2C:communicate');
+  }
+  const av0 = st.rawAvailable;
+  st.minCoverRounds = Math.min(st.minCoverRounds, Math.floor(av0 / cfg.coverageBufferUnits));
+  const actual = Math.min(planned, av0);
+  if (planned > 0 && av0 < planned) st.starvedRounds += 1;
+  const order = Object.keys(st.sources).sort();
+  const latentIds = {};
+  for (const b of st.batches) if (b.latentDefect && !b.detected && b.status === 'RELEASED') latentIds[b.id] = b.supplierId;
+  const buckets = [];
+  for (const sid of order) if (st.sources[sid].available > 0) buckets.push({sid, latent: !!latentIds[sid]});
+  let need = actual;
+  const draw = (wantLatent) => {
+    for (const bkt of buckets) {
+      if (need <= 0) break;
+      if (!!bkt.latent !== wantLatent) continue;
+      const s = st.sources[bkt.sid];
+      const mv = Math.min(s.available, need);
+      if (mv <= 0) continue;
+      rawMove(st, bkt.sid, 'available', 'RAW_CONSUMED', -mv, 'P-CONS-1');
+      rawMove(st, bkt.sid, 'consumed', 'RAW_CONSUMED', mv, 'P-CONS-1');
+      st.consumedByRound[String(st.round)][bkt.sid] = (st.consumedByRound[String(st.round)][bkt.sid] || 0) + mv;
+      if (bkt.latent) { const frac = cfg.suppliers[latentIds[bkt.sid]].fgDefectFraction; st.escapedDefects += Math.floor(mv * frac); }
+      need -= mv;
+    }
+  };
+  draw(false); draw(true);
+  recompute(st);
+  const goodProd = actual - (st.escapedDefects - (prev.escapedDefects || 0));
+  if (goodProd > 0) st.goodFG = post(st, 'FG', 'FG_PRODUCED', 'FG', st.goodFG, goodProd, 'P-GOOD-1');
+  if (st.escapedDefects > (prev.escapedDefects || 0)) post(st, 'QUALITY', 'DEFECT_FG_ESCAPED', 'FG', prev.escapedDefects || 0, st.escapedDefects - (prev.escapedDefects || 0), 'P-DEFECT-1');
+  if(action.overtime) cashDelta(st,'OVERTIME','OP',-cfg.overtimeFee,'OP-OT');
+  cashDelta(st, 'OPERATING_CAPACITY_FEE', 'OP', -cfg.capacityFeeCents, 'C-OPCAP-1');
+  cashDelta(st, 'OPERATING_VARIABLE_COST', 'OP', -cfg.variableCostPerUnitCents * actual, 'C-VAR-1');
+  const idle = cfg.idlePenaltyPerUnitCents * Math.max(0, planned - actual);
+  if (idle > 0) cashDelta(st, 'OPERATING_IDLE_LOSS', 'OP', -idle, 'C-IDLE-1');
+  ship(st, cfg, action.allocation);
+  st.gameHour += cfg.roundHours;
+  accruePenaltiesAndTrust(st, cfg);
+  delayCheck(st, cfg);
+  arrivals(st, cfg);
+  holding(st, cfg);
+  financingArrival(st, cfg);
+  st.phase = 'RESULT';
+  return {ok: true, state: st, changes: st.ledger.slice(prev.ledger.length), events: st.events.slice(prev.events.length)};
+}
+function shippingQueue(st, allocation) {
+  const rank = {STRATEGIC: {strategic: 0, normal: 1}, DUE_FIRST: {strategic: 0, normal: 0}, NORMAL: {strategic: 1, normal: 0}};
+  const list = st.orders.filter(o => o.created && o.delivered < o.qty).slice();
+  list.sort((a, b) => (rank[allocation][a.customerType] - rank[allocation][b.customerType])
+                  || (a.dueAt - b.dueAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return list;
+}
+function ship(st, cfg, allocation) {
+  const list = shippingQueue(st, allocation);
+  let cashIn = 0;
+  for (const o of list) {
+    if (st.goodFG <= 0) break;
+    const mv = Math.min(st.goodFG, o.qty - o.delivered);
+    st.goodFG = post(st, 'FG', 'FG_SHIPPED', o.id, st.goodFG, -mv, 'O-SHIP-1');
+    o.delivered += mv;
+    if (st.gameHour + cfg.roundHours <= o.dueAt) o.onTimeDelivered += mv;
+    const gross = o.unitPriceCents * mv;
+    const csh = Math.round(gross * cfg.receiptCashFraction);
+    const ar = gross - csh;
+    cashIn += csh;
+    st.arCents = post(st, 'AR', 'RECEIVABLE_ACCRUED', o.id, st.arCents, ar, 'O-AR-1');
+  }
+  if (cashIn > 0) cashDelta(st, 'CUSTOMER_RECEIPT', 'SHIP', cashIn, 'O-RCPT-1');
+}
+function accruePenaltiesAndTrust(st, cfg) {
+  let anyStrategicGap = false, anyNormalGap = false;
+  for (const o of st.orders) {
+    if (!o.created) continue;
+    const overdue = o.qty - o.delivered;
+    if (overdue <= 0 || st.gameHour < o.dueAt) continue;
+    const cap = Math.round(o.qty * o.unitPriceCents * o.capFrac);
+    const room = Math.max(0, cap - o.penaltyAccruedCents);
+    const p = Math.min(room, Math.round(overdue * o.unitPriceCents * o.ratePer12h));
+    if (p > 0) {
+      o.penaltyAccruedCents += p; o.lateWindowsCharged += 1;
+      if (st.cashCents >= p) cashDelta(st, 'LATE_PENALTY_PAID', o.id, -p, 'F-PEN-1');
+      else st.apCents = post(st, 'AP', 'LATE_PENALTY_PAYABLE', o.id, st.apCents, p, 'F-PEN-2');
+      st.events.push('PENALTY:' + o.id);
+    }
+    if (o.lateWindowsCharged === 1) {
+      const d = o.customerType === 'strategic'
+        ? -Math.min(cfg.trust.strategicGapMax, Math.ceil(overdue / cfg.trust.strategicGapDiv))
+        : -Math.min(cfg.trust.normalGapMax, Math.ceil(overdue / cfg.trust.normalGapDiv));
+      if (d < 0) { st.trust = post(st, 'TRUST', 'GAP_TRUST', o.id, st.trust, d, 'T-GAP-1');
+                   if (o.customerType === 'strategic') anyStrategicGap = true; else anyNormalGap = true; }
+    } else if (o.lateWindowsCharged >= 1 && st.gameHour > o.dueAt) {
+      const extra = -(o.customerType === 'strategic' ? cfg.trust.extraLate.strategic : cfg.trust.extraLate.normal);
+      st.trust = post(st, 'TRUST', 'LATE_TRUST', o.id, st.trust, extra, 'T-LATE-1');
+    }
+  }
+  if (!anyStrategicGap && !anyNormalGap && !st.strategicBonusTaken) {
+    const dueStrategic = st.orders.filter(o => o.created && o.customerType === 'strategic' && o.dueAt <= st.gameHour);
+    if (dueStrategic.length && dueStrategic.every(o => o.onTimeDelivered >= o.qty)) {
+      st.strategicBonusTaken = true;
+      st.trust = post(st, 'TRUST', 'STRATEGIC_ON_TIME', 'BONUS', st.trust, cfg.trust.firstAllStrategicBonus, 'T-BONUS-1');
+      st.events.push('T:bonus');
+    }
+  }
+}
+function delayCheck(st, cfg) {
+  const end = st.gameHour;
+  for (const b of st.batches) {
+    if (b.status !== 'IN_TRANSIT' || b.delayed) continue;
+    if (b.eta !== end) continue;
+    const p = cfg.suppliers[b.supplierId].delayProbability;
+    if (randomFor(st.seed, 'delay', b.id) < p) {
+      b.eta += cfg.roundHours; b.delayed = true; b.delayCount = 1;
+      st.events.push('E4:delay:' + b.id);
+    }
+  }
+}
+function arrivals(st, cfg) {
+  for (const b of st.batches) {
+    if (b.status !== 'IN_TRANSIT' || b.eta > st.gameHour) continue;
+    b.status = 'ARRIVED_PENDING_INSPECTION'; b.arrivedQty = b.qty;
+    rawMove(st, b.id, 'arrived', 'ARRIVED', b.qty, 'A-ARRIVE-1');
+    rawMove(st, b.id, 'quarantined', 'RAW_QUARANTINE', b.qty, 'A-ARRIVE-2');
+    recompute(st);
+    st.events.push('ARRIVAL:' + b.id);
+  }
+}
+function holding(st, cfg) {
+  const c = Math.round(st.rawAvailable * cfg.rawHoldingPerUnitCents + st.goodFG * cfg.fgHoldingPerUnitCents);
+  if (c <= 0) return;
+  if (st.cashCents >= c) cashDelta(st, 'HOLDING_COST', 'OP', -c, 'H-1');
+  else st.apCents = post(st, 'AP', 'HOLDING_PAYABLE', 'OP', st.apCents, c, 'H-2');
+}
+function financingArrival(st, cfg) {
+  if (st.financingPendingCents > 0 && st.financingEffectHour !== null && st.gameHour >= st.financingEffectHour) {
+    const amt = st.financingPendingCents;
+    st.cashCents = post(st, 'CASH', 'FINANCING_RECEIVED', 'FIN', st.cashCents, amt, 'F-FIN-2');
+    st.debtCents = post(st, 'DEBT', 'FINANCING_PRINCIPAL', 'FIN', st.debtCents, amt, 'F-FIN-3');
+    st.financingPendingCents = 0; st.financingEffectHour = null;
+    st.events.push('FINANCE:arrived:' + amt);
+  }
+  if (st.debtCents > 0) {
+    const i = Math.round(st.debtCents * cfg.annualInterestRate * cfg.interestHours / cfg.hoursPerYear);
+    if (i > 0) {
+      if (st.cashCents >= i) cashDelta(st, 'FINANCING_INTEREST', 'FIN', -i, 'F-INT-1');
+      else st.apCents = post(st, 'AP', 'FINANCING_INTEREST_PAYABLE', 'FIN', st.apCents, i, 'F-INT-2');
+    }
+  }
+}
+
+/* ---------- 轮初推进 ---------- */
+function prepareRound(st, cfg) {
+  injectOrders(st, cfg);
+  releaseReview(st, cfg);
+  financingArrival(st, cfg);
+  const runway = cashRunway(st, cfg, 1);
+  if (runway < cfg.cashRunwayE5) { st.e5Unlocked = true; st.events.push('E5:unlocked'); }
+  if (!st.e5wShown && runway < cfg.cashRunwayE5W) { st.e5wShown = true; st.events.push('E5W:warn'); }
+  recompute(st);
+}
+function finishGame(st, cfg) {
+  st.unreviewedRawAtEnd = st.rawQuarantined;
+  st.score = computeScore(st, cfg);
+  st.phase = 'FINISHED';
+}
+
+/* ---------- 命令层（防重） ---------- */
+function dispatch(state, command, cfg) {
+  if (state.configVersion !== cfg.configVersion) return {ok: false, error: {code: 'CONFIG_MISMATCH', message: '配置版本不一致，拒绝套用新参数'}};
+  if (!command || !command.commandId) return {ok: false, error: {code: 'INVALID_ACTION', message: '命令缺少 commandId'}};
+  if (state.appliedCommandIds.indexOf(command.commandId) >= 0)
+    return {ok: false, error: {code: 'ALREADY_COMMITTED', commandId: command.commandId, message: '该命令已结算，未产生任何状态变化'}};
+  if (command.type === 'CONFIRM_ROUND') {
+    const r = simulateRound(state, command.payload, cfg);
+    if (!r.ok) return r;
+    r.state.appliedCommandIds = r.state.appliedCommandIds.concat([command.commandId]);
+    return r;
+  }
+  if (command.type === 'NEXT_ROUND') {
+    if (state.phase !== 'RESULT') return {ok: false, error: {code: 'INVALID_ACTION', message: '仅在本轮结算完成后可推进'}};
+    const st = JSON.parse(JSON.stringify(state));
+    if (st.round >= cfg.rounds) { finishGame(st, cfg); }
+    else { st.round += 1; prepareRound(st, cfg); st.phase = 'DECISION'; }
+    st.appliedCommandIds = st.appliedCommandIds.concat([command.commandId]);
+    return {ok: true, state: st};
+  }
+  if (command.type === 'SET_STRATEGY') {
+    if (state.phase !== 'DECISION') return {ok: false, error: {code: 'INVALID_ACTION', message: '仅决策阶段可调整草稿'}};
+    if (!['DELIVERY', 'CASH', 'QUALITY'].includes(command.payload && command.payload.strategy))
+      return {ok: false, error: {code: 'INVALID_ACTION', message: '战略目标非法'}};
+    return {ok: true, state: state};
+  }
+  return {ok: false, error: {code: 'INVALID_ACTION', message: '未知命令 ' + command.type}};
+}
+
+/* ---------- 评分 ---------- */
+function computeScore(st, cfg) {
+  const demand = sum(cfg.orders, o => o.qty);
+  const onTime = sum(st.orders, o => o.onTimeDelivered);
+  const delivered = sum(st.orders, o => o.delivered);
+  const D = 100 * onTime / Math.max(1, demand);
+  let rawValue = 0;
+  for (const k of Object.keys(st.sources)) rawValue += st.sources[k].available * st.sources[k].unitCostCents;
+  const fgValue = st.goodFG * (cfg.rawUnitCostCents + cfg.variableCostPerUnitCents);
+  const prepaid = sum(st.batches.filter(b => b.status === 'IN_TRANSIT' || b.status === 'ARRIVED_PENDING_INSPECTION'), b => b.paidCents);
+  let stock = rawValue + fgValue;
+  if (cfg.inventoryHaircut.enabled) {
+    const cap = cfg.inventoryHaircut.bufferUnits * cfg.rawUnitCostCents;
+    if (stock > cap) stock = cap + (stock - cap) * cfg.inventoryHaircut.rate;
+  }
+  const nov = st.cashCents + st.arCents + stock + prepaid - st.debtCents - st.apCents;
+  const F = clamp(50 + 50 * (nov - cfg.financeBaselineCents) / Math.max(1, cfg.financeBaselineCents * cfg.fScale), 0, 100);
+  const cov = Math.min(100, (Math.max(0, st.minCoverRounds) / 2) * 100);
+  const cont = 100 * (cfg.rounds - st.starvedRounds) / cfg.rounds;
+  const rec = st.batches.some(b => b.status === 'RELEASED') ? 100
+            : st.batches.some(b => b.status === 'IN_TRANSIT' || b.status === 'ARRIVED_PENDING_INSPECTION') ? 50 : 0;
+  const R = 0.4 * cov + 0.3 * cont + 0.3 * rec;
+  const ratio = st.escapedDefects / Math.max(1, delivered);
+  const Q = clamp(100 - 300 * ratio, 0, 100);
+  const T = clamp(st.trust, 0, 100);
+  const redline = ratio > cfg.qualityRedlineEscapedRatio;
+  let raw = cfg.scoreWeights.delivery * D + cfg.scoreWeights.finance * F + cfg.scoreWeights.resilience * R
+          + cfg.scoreWeights.quality * Q + cfg.scoreWeights.trust * T;
+  if (redline) raw = Math.min(raw, cfg.redlineCapScore);
+  const score = Math.round(clamp(raw, 0, 100));
+  const grade = gradeOf(score, cfg);
+  return {score, grade, D, F, R, Q, T, coverage: cov, continuity: cont, recovery: rec,
+          onTime, delivered, demand, netOperatingValue: nov, redline};
+}
+
+/* ---------- 反事实：合法单字段替代 ---------- */
+function legalAlternatives(st, action, cfg) {
+  const out = [];
+  const cur = action.purchase;
+  for (const sid of Object.keys(cfg.suppliers)) {
+    if (st.gameHour < cfg.openSupplierAtHour[sid]) continue;
+    if (st.gameHour + cfg.suppliers[sid].leadHours >= cfg.rounds * cfg.roundHours) continue;
+    const cap = Math.min(cfg.suppliers[sid].maxPerOrder, remainingCapacity(st, cfg, sid));
+    for (const q of [1000, 2000, 3000]) {
+      if (q > cap || (st.round === 1 && q !== cfg.openingPurchase.qty)) continue;
+      if (cur && cur.supplierId === sid && cur.qty === q) continue;
+      out.push({field: 'purchase', value: {supplierId: sid, qty: q}});
+    }
+  }
+  if (cur) out.push({field: 'purchase', value: null});
+  for (const u of cfg.utilizationOptions) if (u !== action.utilization) out.push({field: 'utilization', value: u});
+  if (st.sources.INIT.quarantined && cfg.reviewAllowedRounds.includes(st.round)) out.push({field:'review',value:!action.review});
+  if (overtimeAllowed(st,cfg) && action.utilization===1) out.push({field:'overtime',value:!action.overtime});
+  if (st.round > 1) for (const a of ['STRATEGIC', 'DUE_FIRST', 'NORMAL']) if (a !== action.allocation) out.push({field: 'allocation', value: a});
+  return out;
+}
+function replayFrom(snapshot, acts, cfg) {
+  let st = JSON.parse(JSON.stringify(snapshot));
+  for (const a of acts) {
+    const act = JSON.parse(JSON.stringify(a));
+    const v = validateAction(st, act, cfg);
+    if (!v.ok) return null;
+    const r = simulateRound(st, act, cfg);
+    if (!r.ok) return null;
+    st = r.state;
+    const nx = dispatch(st, {type: 'NEXT_ROUND', commandId: 'CF:' + st.round + ':' + st.seed}, cfg);
+    if (nx.ok) st = nx.state;
+  }
+  return st;
+}
+function computeCounterfactual(hist, cfg) {
+  if (!hist || !hist.length) return {ok: true, available: false, reason: 'NO_LEGAL_ALTERNATIVE', candidateCount: 0};
+  const baseHist = hist[hist.length - 1];
+  const baseFinal = replayFrom(baseHist.state, [baseHist.action], cfg);
+  const baseScore = baseFinal ? computeScore(baseFinal, cfg).score : null;
+  if (baseScore === null) return {ok: true, available: false, reason: 'NO_LEGAL_ALTERNATIVE', candidateCount: 0};
+  const cands = [];
+  for (let i = 0; i < hist.length; i++) {
+    const snap = hist[i].state;
+    const tail = hist.slice(i).map(x => JSON.parse(JSON.stringify(x.action)));
+    const alts = legalAlternatives(snap, tail[0], cfg);
+    for (const alt of alts) {
+      const acts = JSON.parse(JSON.stringify(tail));
+      acts[0][alt.field] = alt.value;
+      if (alt.field === 'purchase') acts[0].inspection = acts[0].inspection || {};
+      const end = replayFrom(snap, acts, cfg);
+      if (!end) continue;
+      const sc = computeScore(end, cfg).score;
+      cands.push({round: hist[i].round, field: alt.field, alternative: alt.value,
+                  alternativeScore: sc, delta: Math.abs(sc - baseScore), downgraded: !!acts[0].downgraded,
+                  end: end});
+    }
+  }
+  const prio = {};
+  cfg.counterfactualFieldPriority.forEach((f, i) => { prio[f] = i; });
+  cands.sort((a, b) => (b.alternativeScore - a.alternativeScore) || (prio[a.field] - prio[b.field]) || (a.round - b.round));
+  const best = cands.find(c => c.delta >= cfg.counterfactualMinDelta) || cands[0];
+  if (!best || best.delta < cfg.counterfactualMinDelta)
+    return {ok: true, available: false, reason: 'NO_SIGNIFICANT_ALTERNATIVE', candidateCount: cands.length, baseScore};
+  const p = best;
+  const altSc = computeScore(p.end, cfg);
+  return {ok: true, available: true, candidateCount: cands.length, baseScore,
+          picked: {round: p.round, field: p.field, alternative: p.alternative, alternativeScore: p.alternativeScore,
+                   delta: p.delta, downgraded: p.downgraded},
+          detail: {baseScoreDetail: baseFinal ? computeScore(baseFinal, cfg) : null, alternativeScoreDetail: altSc}};
+}
+</script>
+<script>
+'use strict';
+/* SECTION: app */
+var SAVE_KEY='sup72h.v3.2.3';
+var TAB='t'+Date.now()+'-'+Math.random().toString(36).slice(2);
+var S={game:null,draft:null,hist:[],openingOption:null,openU:1,openReview:false,storage:'未知',revision:0,baseRev:-1,conflict:false,started:false};
+function raf(fn){if(typeof requestAnimationFrame==='function')requestAnimationFrame(fn);else setTimeout(fn,0);}
+function $(id){return document.getElementById(id);}
+function el(t,cls,txt){var e=document.createElement(t);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=String(txt);return e;}
+function yuan(c){return (c/100).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+function num(n){return Number(n).toLocaleString('zh-CN');}
+function fillRows(id,rows){var tb=$(id);if(!tb)return;tb.textContent='';rows.forEach(function(cells){var tr=document.createElement('tr');cells.forEach(function(v){var td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});tb.appendChild(tr);});}
+function tiles(id,items){var w=$(id);if(!w)return;w.textContent='';items.forEach(function(it){var d=el('div','tile '+(it[3]||''));d.appendChild(el('b',null,it[1]));d.appendChild(el('span',null,it[0]+' · '+it[2]));w.appendChild(d);});}
+function seg(host,opts,cur,pick){host=typeof host==='string'?$(host):host;if(!host)return;host.textContent='';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o.label;b.setAttribute('aria-pressed',String(o.value===cur));b.addEventListener('click',function(){pick(o.value);});host.appendChild(b);});}
+function show(id,on){var n=$(id);if(n)n.hidden=!on;}
+
+/* ---------- 存档（含多标签页冲突检测） ---------- */
+function readExisting(){try{var raw=localStorage.getItem(SAVE_KEY);return raw?JSON.parse(raw):null;}catch(e){return null;}}
+function showConflict(ex,external){
+ if(!$('conflictBar'))return;
+ var r=ex&&typeof ex.revision==='number'?ex.revision:0;
+ var round=ex&&ex.state?ex.state.round:'-';
+ var when=ex&&ex.savedAt?String(ex.savedAt).replace('T',' ').slice(0,19):'未知时间';
+ $('cfTitle').textContent=external?'检测到另一个标签页写入了新进度':'检测到更新的存档，本页未覆盖';
+ $('cfText').textContent='对方进度：第 '+round+' 轮 · revision '+r+' · '+when+'。为避免静默覆盖，本页已暂停自动保存。你可以载入对方进度，或用本页覆盖对方。';
+ $('conflictBar').hidden=false;
+ S.conflict=true;
+}
+function hideConflict(){if($('conflictBar'))$('conflictBar').hidden=true;S.conflict=false;}
+function save(force){
+ if(!S.game)return false;
+ try{
+  var ex=readExisting();
+  var exRev=ex&&typeof ex.revision==='number'?ex.revision:-1;
+  if(!force&&exRev>S.baseRev){showConflict(ex,false);S.storage='已暂停自动保存（存在更新的存档）';return false;}
+  var rev=Math.max(exRev,S.baseRev)+1;
+  localStorage.setItem(SAVE_KEY,JSON.stringify({schemaVersion:CFG.schemaVersion,configVersion:CFG.configVersion,
+   engineVersion:CFG.engineVersion,revision:rev,tabId:TAB,savedAt:new Date().toISOString(),state:S.game}));
+  S.baseRev=rev;S.revision=rev;S.storage='可写可读';hideConflict();return true;
+ }catch(e){S.storage='被拒绝（'+(e.name||'Error')+'）：本局只在内存里，刷新会丢';return false;}}
+function loadSaved(){try{var raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;var p=JSON.parse(raw);
+ if(p.schemaVersion!==CFG.schemaVersion||p.configVersion!==CFG.configVersion)return {mismatch:true};return p;}catch(e){return {corrupt:true};}}
+function rebuildHistory(state){var hist=[];var st=initialState(CFG,state.seed);
+ for(var i=0;i<state.decisions.length;i++){var d=state.decisions[i];
+  var act={strategy:d.strategy,utilization:d.utilization,allocation:d.allocation,purchase:d.purchase||null,review:!!d.review,
+   overtime:!!d.overtime,inspectMode:d.inspectMode||'basic',inspection:{},tactical:d.tactical?{type:d.tactical}:null};
+  if(d.openingOption)act.openingOption=d.openingOption;
+  hist.push({round:d.round,state:JSON.parse(JSON.stringify(st)),action:act});
+  var r=simulateRound(st,act,CFG);if(!r.ok)return null;st=r.state;hist[i].result=roundStats(st);
+  if(d.round<CFG.rounds){var n=dispatch(st,{type:'NEXT_ROUND',commandId:'RB'+d.round+':'+state.seed},CFG);if(n.ok)st=n.state;}}
+ return hist;}
+
+/* ---------- 顶部与仪表盘 ---------- */
+function paintTop(st){
+ $('tbRound').textContent=st.phase==='FINISHED'?'已收工':('第 '+st.round+' 轮 / 6');
+ $('tbHour').textContent=st.gameHour+'h / 72h';
+ $('tbCash').textContent='¥'+yuan(st.cashCents);
+ $('tbCash').className='chip '+(st.cashCents<20000000?'warn':'ok');
+  var cover=Math.floor(st.rawAvailable/CFG.coverageBufferUnits);
+ $('tbTip').textContent='可用 '+num(st.rawAvailable)+' 件　冻结 '+num(st.sources.INIT.quarantined)+' 件　信任 '+st.trust;
+ $('tbProgress').style.setProperty('--pct',st.gameHour/72*100+'%');
+ $('tbHour').textContent='剩余 '+(72-st.gameHour)+' 小时';
+ $('tbRound').textContent=st.phase==='FINISHED'?'终局':'第 '+st.round+' / 6 轮';
+}
+
+function paintHub(st){
+ var cover=Math.floor(st.rawAvailable/CFG.coverageBufferUnits);
+ tiles('hubKpi',[
+  ['库存覆盖',cover+' 轮','按 1,200 件/轮',cover>=2?'ok':'bad'],
+  ['冻结原料',num(st.sources.INIT.quarantined)+' 件','申请后下轮生效',''],
+  ['手上现金','¥'+yuan(st.cashCents),'还欠 ¥'+yuan(st.apCents)+'，客户欠你 ¥'+yuan(st.arCents),st.cashCents<20000000?'warn':''],
+  ['客户信任',''+num(st.trust)+' / 100','交不出货会掉',st.trust<60?'bad':st.trust<75?'warn':'ok']]);
+ if(S.lastDelta){var keys=['可用原料','能发货的成品','手上现金','客户信任'];
+  var w=$('hubKpi');
+  ['可用原料','能发货的成品','手上现金','客户信任'].forEach(function(k,i){
+   if(S.lastDelta[k]&&S.lastDelta[k]!==0&&w.children[i]){w.children[i].classList.add('kpi-bump');}});
+  S.lastDelta={};}
+ var need=0;st.orders.forEach(function(o){if(o.created)need+=o.qty-o.delivered;});
+ $('hubTip').textContent='还没交出去的货一共 '+num(need)+' 件；已经发出去 '+num(st.orders.reduce(function(a,o){return a+o.delivered;},0))+' 件。';
+ fillRows('hubOrders',st.orders.filter(function(o){return o.created;}).map(function(o){
+  return [o.customerType==='strategic'?'大客户':'普通客户',num(o.qty)+' 件','第 '+o.dueAt+' 小时',num(o.delivered)+' 件',num(o.onTimeDelivered)+' 件'];}));
+ raf(function(){paintNetwork(st);});
+ var bt=st.batches.filter(function(b){return b.status==='IN_TRANSIT'||b.status==='ARRIVED_PENDING_INSPECTION';});
+ $('hubTransit').textContent='暂无在途或待验货物。';
+ if(bt.length){$('hubTransit').textContent=bt.map(function(b){return b.id+'：'+num(b.qty)+' 件，预计第 '+b.eta+' 小时到'+(b.delayed?'（已延误一轮）':'')+(b.status==='ARRIVED_PENDING_INSPECTION'?'，已到货待验':'');}).join('　');}
+}
+
+/* ---------- 每轮的关键抉择 ---------- */
+function canReview(st){
+ return st.sources.INIT.quarantined>0 && st.reviewCount<CFG.reviewMaxCount && CFG.reviewAllowedRounds.includes(st.round);
+}
+function limitFor(st,id){
+ const sup=CFG.suppliers[id];
+ if(st.gameHour+sup.leadHours>=CFG.roundHours*CFG.rounds || st.gameHour<CFG.openSupplierAtHour[id])return 0;
+ return Math.min(sup.maxPerOrder,remainingCapacity(st,CFG,id));
+}
+function roundPlan(st){
+ const r=st.round, frozen=st.sources.INIT.quarantined;
+ const outstanding=st.orders.filter(o=>o.created&&o.qty>o.delivered).sort((a,b)=>a.dueAt-b.dueAt);
+ const due=outstanding[0].dueAt, gap=sum(outstanding.filter(o=>o.dueAt===due),o=>o.qty-o.delivered);
+ const urgent=due<=st.gameHour?'已逾期':due===st.gameHour+12?'本轮到期':'距交期 '+(due-st.gameHour)+' 小时';
+ const arrivals=pendingBatches(st), transit=st.batches.filter(b=>b.status==='IN_TRANSIT');
+ const event=arrivals.length?num(sum(arrivals,b=>b.qty))+' 件到厂，确认前可选择验收方式。':
+   transit.length?transit.map(b=>b.supplierId+' 厂 '+num(b.qty)+' 件'+(b.delayed?'已延误，':'在途，')+'预计第 '+b.eta+' 小时到。').join(' '):'当前没有在途原料。';
+ const added=sum(st.orders.filter(o=>o.createdAt===st.gameHour),o=>o.qty);
+ const stories=['','','第二家报价到了','产线进入高峰','大客户交付窗口','最后一次解冻机会','最后 12 小时'];
+ const title=r===5&&!canReview(st)?'最后两轮排产':stories[r];
+ const options=[];
+ function add(label,sub,act){options.push({label,sub,act:Object.assign(blankDraft(),act)});}
+ if(r===2){
+  add('向 C 厂订购 2,000 件','预付 ¥156,000，最快第 6 轮可用，延误概率 20%。优先大客户。',{allocation:'STRATEGIC',purchase:{supplierId:'C',qty:2000}});
+ }else if(r===3&&limitFor(st,'B')>=1200){
+  add('加急补充 1,200 件','预付 ¥118,800，最快第 5 轮可用，延误概率 40%。',{purchase:{supplierId:'B',qty:1200}});
+ }
+ if(canReview(st)){
+  add('复核 '+num(frozen)+' 件冻结原料','花 ¥4,000，下轮生效。'+(st.reviewCount?'本次可解冻剩余全部。':'85% 概率全部放行，否则解冻一半。'),{review:true});
+ }
+ if(overtimeAllowed(st,CFG)){
+  const available=st.rawAvailable+sum(arrivals,b=>b.qty);
+  add('加班赶工 · 本轮上限 2,200 件','加班费 ¥60,000，每局一次。'+(available<2200?'含待验货物最多可投 '+num(available)+' 件，缺料会空转。':r===4?'也可留到第 5 轮。':'这是最后的加班机会。'),{overtime:true});
+ }
+ if(r===6){
+  add('先保大客户','大客户单价更高，逾期罚款也更重。',{allocation:'STRATEGIC'});
+  add('按到期先后发货','先补最早到期的缺口，减少拖欠。',{});
+  add('先保普通客户','先清普通订单，余量再发给大客户。',{allocation:'NORMAL'});
+ }else{
+  add('用现货满产','不开新采购单，优先交付最早到期的订单。',{});
+  if(options.length<3)add('降至 75% 产能','计划生产 900 件，保留部分原料和现金。',{utilization:.75,strategy:'CASH'});
+ }
+ const have=st.rawAvailable+sum(arrivals,b=>b.qty);
+ return {title:'第 '+r+' 轮 · '+title,story:(added?'新增 '+num(added)+' 件订单。':'')+urgent+'的订单还差 '+num(gap)+' 件。',
+  event,choices:options,head:r===6?'最后一批货，先发给谁？':'本轮如何安排？',
+  hint:have<1200?'本轮最多可投 '+num(have)+' 件。缺料空转每件损失 ¥8.50，可在下方调低产能。':'预计支出含生产及所选操作，未计仓储和逾期罚款。'};
+}
+function paintRound(st){
+ const plan=roundPlan(st), d=S.draft;
+ $('rTitle').textContent=plan.title;
+ $('rStory').textContent=plan.story;
+ $('rEvent').textContent=plan.event;
+ $('rChoiceHead').textContent=plan.head;
+ $('rChoiceHint').textContent=plan.hint;
+ const box=$('rChoices');box.textContent='';
+ plan.choices.forEach((c,i)=>{
+  const b=el('button','choice');b.type='button';b.id='choice'+i;
+  b.append(el('b',null,c.label),el('em',null,c.sub),el('span','pay'));
+  b.addEventListener('click',()=>{
+   S.draft=Object.assign({},c.act,{inspectMode:S.draft.inspectMode,communicate:S.draft.communicate});
+   paintRound(st);
+   $(b.id).focus({preventScroll:true});
+  });
+  box.appendChild(b);
+ });
+ seg('dUtil',CFG.utilizationOptions.map(v=>({value:v,label:v?v*100+'%':'停产'})),d.utilization,v=>{
+  d.utilization=v;d.overtime=false;paintRound(st);
+  $('dUtil').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+ });
+ const sup=$('dPurSup');sup.textContent='';
+ sup.add(new Option('不采购','NONE'));
+ for(const id of Object.keys(CFG.suppliers)){
+  const su=CFG.suppliers[id],limit=limitFor(st,id);
+  const op=new Option(id+' 厂 · ¥'+yuan(su.unitPriceCents)+' / 件 · '+su.leadHours+'h'+(limit?'':remainingCapacity(st,CFG,id)?'（来不及）':'（售罄）'),id);
+  op.disabled=!limit;sup.add(op);
+ }
+ sup.value=d.purchase?d.purchase.supplierId:'NONE';
+ $('dPurQty').disabled=!d.purchase;
+ $('dPurQty').value=d.purchase?d.purchase.qty:'';
+ $('dPurQty').placeholder='采购件数';
+ $('dPurInfo').textContent='';
+ if(d.purchase){
+  const id=d.purchase.supplierId,su=CFG.suppliers[id],limit=limitFor(st,id);
+  $('dPurQty').max=limit;
+  $('dPurInfo').textContent='本轮上限 '+num(limit)+' 件 · 延误 '+su.delayProbability*100+'% · 批次隐患 '+su.latentDefect*100+'%';
+ }
+ const al=$('dAlloc');al.textContent='';
+ for(const key of ['STRATEGIC','DUE_FIRST','NORMAL'])al.add(new Option(describeAlt('allocation',key),key));
+ al.value=d.allocation;
+ const dr=$('dReview');dr.disabled=!canReview(st);
+ dr.setAttribute('aria-pressed',String(d.review));
+ dr.textContent=dr.disabled?(st.sources.INIT.quarantined?'已过解冻窗口':'冻结库存已全部放行'):(d.review?'✓ 已申请解冻':'申请解冻')+' · ¥4,000';
+ const talk=$('communicate');
+ talk.disabled=st.communicateUsed;
+ talk.setAttribute('aria-pressed',String(d.communicate));
+ talk.textContent=st.communicateUsed?'本局已沟通过':(d.communicate?'✓ 已安排沟通':'主动联系客户')+' · 信任 +2，每局一次';
+ paintPreview(st,plan);
+}
+// 仅使用已知库存，不读取尚未揭示的质量或延误结果。
+function shippingPreview(st,act){
+ const available=st.rawAvailable+sum(pendingBatches(st),b=>b.qty);
+ const planned=planQty(act,CFG);
+ let stock=st.goodFG+Math.min(planned,available),unfilled=0;
+ const qty={strategic:0,normal:0};
+ for(const order of shippingQueue(st,act.allocation)){
+  const need=order.qty-order.delivered,send=Math.min(need,stock);
+  qty[order.customerType]+=send;
+  stock-=send;
+  if(order.dueAt<=st.gameHour+CFG.roundHours)unfilled+=need-send;
+ }
+ const summary=['预计发货　大客户 '+num(qty.strategic)+' 件 · 普通客户 '+num(qty.normal)+' 件'];
+ if(unfilled)summary.push('本轮结束仍有 '+num(unfilled)+' 件到期未交。');
+ if(planned>available)summary.push('原料缺口 '+num(planned-available)+' 件，建议调低产能。');
+ if(available>st.rawAvailable||st.batches.some(b=>b.status==='RELEASED'))summary.push('按原料全部合格估算。');
+ return summary.join(' ');
+}
+function paintPreview(st,plan=roundPlan(st)){
+ const act=currentAction(), valid=validateAction(st,act,CFG);
+ let selected=false;
+ plan.choices.forEach(({act:option},i)=>{
+  const b=$('choice'+i);
+  const picked=!!option.overtime===act.overtime&&option.review===act.review&&option.utilization===act.utilization&&option.allocation===act.allocation&&JSON.stringify(option.purchase)===JSON.stringify(act.purchase);
+  selected=selected||picked;
+  b.setAttribute('aria-pressed',String(picked));
+  b.querySelector('.pay').textContent='预计支出 ¥'+yuan(estimate({...option,inspectMode:act.inspectMode},st));
+ });
+ $('rErr').textContent=valid.ok?'':valid.message;
+ show('shipment',valid.ok);
+ if(valid.ok)$('shipment').textContent=shippingPreview(st,act);
+ $('rCost').textContent=valid.ok?(selected?'':'自定义 · ')+describeAct(act)+' · 预计支出 ¥'+yuan(estimate(act,st)):'请调整方案后再提交。';
+ const btn=$('btnDecide');btn.disabled=!valid.ok;btn.classList.remove('busy');
+ btn.textContent='确认并结算第 '+st.round+' 轮';
+}
+function paintInspect(st){
+ const pd=pendingBatches(st);
+ show('sInspect',pd.length>0);
+ if(!pd.length)return;
+ $('insBatches').textContent=pd.map(b=>b.supplierId+' 厂 '+num(b.qty)+' 件，批次隐患概率 '+CFG.suppliers[b.supplierId].latentDefect*100+'%').join('。');
+ const box=$('insChoices');box.textContent='';
+ for(const [mode,label] of [['basic','基础'],['sample','抽检'],['full','全检']]){
+  const fee=inspectionCost(st,mode,CFG);
+  const rate=pd.map(b=>Math.round(100*(mode==='basic'?CFG.suppliers[b.supplierId].detectBasic:CFG.inspectDetectRate[mode][b.supplierId]))+'%');
+  const btn=el('button');btn.id='ins-'+mode;
+  btn.append(el('b',null,label),el('em',null,fee?'¥'+yuan(fee):'免费'),el('em',null,'检出 '+rate.join('/')));
+  btn.setAttribute('aria-pressed',String(S.draft.inspectMode===mode));
+  btn.addEventListener('click',()=>{
+   S.draft.inspectMode=mode;
+   for(const child of box.children)child.setAttribute('aria-pressed',String(child===btn));
+   paintPreview(st);
+  });box.appendChild(btn);
+ }
+ $('insExplain').textContent='所有到货批次统一验收。查出问题则整批报废，漏检可能损失质量分。';
+}
+
+/* ---------- 图表：只读真实引擎状态与账本 ---------- */
+var EVT_MAP={'E4:delay:':'delay','PENALTY:':'penalty','E3:quarantine:':'quarantine','E3:release:':'release',
+ 'ARRIVAL:':'arrival','E5:':'cash','E2:create:':'order','E1:':'review','E1R:':'review','T:bonus':'bonus','T:':'trust'};
+var EVT_META={delay:{label:'物流延误',color:'#e6a33c',sev:2},penalty:{label:'逾期罚款',color:'#e8503a',sev:3},
+ quarantine:{label:'整批隔离',color:'#e8503a',sev:3},release:{label:'检验放行',color:'#3fae7a',sev:0},
+ arrival:{label:'到货入库',color:'#4a8fd4',sev:1},cash:{label:'现金预警',color:'#e6a33c',sev:2},
+ order:{label:'新订单',color:'#8fa4b6',sev:0},review:{label:'冻结复核',color:'#8fc4f0',sev:0},
+ bonus:{label:'大客户全交付',color:'#3fae7a',sev:0},trust:{label:'信任变动',color:'#e6a33c',sev:1},other:{label:'其他事件',color:'#8fa4b6',sev:0}};
+function classifyEvent(e){
+ for(var k in EVT_MAP){if(e.indexOf(k)===0)return EVT_MAP[k];}
+ return 'other';
+}
+function roundStats(st){
+ return {rawAvailable:st.rawAvailable,rawQuarantined:st.rawQuarantined,cashCents:st.cashCents,goodFG:st.goodFG,
+         events:st.events,starvedRounds:st.starvedRounds,trust:st.trust};
+}
+function seriesPoints(){
+ var ends=[];
+ for(var i=0;i<S.hist.length;i++){
+  var st=S.hist[i].result;
+  if(st)ends.push(st);
+ }
+ var pts=[];
+ ends.forEach(function(st,idx){
+  var prev=idx>0?ends[idx-1]:null;
+  var evs=[];
+  var seen={};
+  (st.events||[]).forEach(function(e){
+   if(prev&&prev.events&&prev.events.indexOf(e)>=0)return;
+   var k=classifyEvent(e);
+   if(seen[k])return;seen[k]=1;
+   evs.push({key:k,label:(EVT_META[k]||EVT_META.other).label,color:(EVT_META[k]||EVT_META.other).color,sev:(EVT_META[k]||EVT_META.other).sev});
+  });
+  evs.sort(function(a,b){return b.sev-a.sev;});
+  pts.push({round:idx+1,raw:st.rawAvailable,frz:st.rawQuarantined,cash:st.cashCents,fg:st.goodFG,
+            events:evs,starved:st.starvedRounds,trust:st.trust});
+ });
+ return pts;
+}
+function riskFlags(st){
+ var f=[];
+ var cover=Math.floor(st.rawAvailable/CFG.coverageBufferUnits);
+ if(st.round===6)f.push(['cool','期末原料 '+num(st.rawAvailable)+' 件']);
+ else if(cover<1)f.push(['hot','库存撑不到下一轮满产']);
+ else if(cover<2)f.push(['warm','库存只够 '+cover+' 轮']);
+ else f.push(['cool','库存覆盖 '+cover+' 轮']);
+ if(st.sources.INIT.quarantined>0)f.push(['warm',num(st.sources.INIT.quarantined)+' 件未解冻']);
+ if(st.batches.some(b=>b.status==='IN_TRANSIT'))f.push(['warm',st.round===6?'仍有在途货物':'有在途批次可能延误']);
+ var run=cashRunway(st,CFG,1);
+ if(run<CFG.cashRunwayE5)f.push(['hot','现金可支撑 '+run.toFixed(1)+' 轮']);
+ if(st.escapedDefects>0)f.push(['hot','已流出坏成品 '+num(st.escapedDefects)+' 件']);
+ return f;
+}
+function niceMax(v){
+ var p=Math.pow(10,Math.floor(Math.log(Math.max(v,1))/Math.LN10));
+ var n=Math.ceil(Math.max(v,1)/p);
+ return n*p;
+}
+function lineChart(pts,key,opt){
+ opt=opt||{};
+ var W=320,H=136,padL=37,padR=38,padT=22,padB=20;
+ var vals=pts.map(function(p){return p[key];});
+ var mxv=Math.max.apply(null,vals.length?vals:[1]);
+ var mx=niceMax(mxv); if(mxv<=0)mx=1;
+ var n=pts.length;
+ var x=function(i){return padL+(n<=1?0:(W-padL-padR)*i/(n-1));};
+ var y=function(v){return padT+(H-padT-padB)*(1-v/mx);};
+ var g='';
+ [0,0.5,1].forEach(function(t){
+  var yy=y(mx*t);
+  g+='<line x1="'+padL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+yy.toFixed(1)+'" stroke="#1e3446" stroke-width="1"/>';
+  g+='<text x="'+(padL-4)+'" y="'+(yy+3).toFixed(1)+'" fill="#7f95a8" font-size="8" text-anchor="end">'+fmtShort(mx*t,opt.unit)+'</text>';
+ });
+ var line='';
+ pts.forEach(function(p,i){
+  var px=x(i).toFixed(1),py=y(p[key]).toFixed(1);
+  line+=(i?' L':'M')+px+' '+py;
+  g+='<circle cx="'+px+'" cy="'+py+'" r="2.6" fill="'+(opt.color||'#4a8fd4')+'"/>';
+  g+='<text x="'+px+'" y="'+(H-6)+'" fill="#7f95a8" font-size="8" text-anchor="middle">R'+p.round+'</text>';
+  var evs=p.events||[];
+  if(evs.length){
+   var top=evs[0];
+   var my=(y(p[key])-11);
+   if(my<padT-6)my=padT-6;
+   g+='<path d="M'+px+' '+(my+5).toFixed(1)+' l-4 -7 l8 0 z" fill="'+top.color+'" opacity=".95"/>';
+   g+='<title>R'+p.round+' · '+(opt.seriesLabel||'')+fmtShort(p[key],opt.unit)+' · 事件：'+evs.map(function(e){return e.label;}).join('、')+'</title>';
+  }
+ });
+ var area=line+' L'+x(n-1).toFixed(1)+' '+y(0)+' L'+x(0).toFixed(1)+' '+y(0)+' Z';
+ var last=pts.length?pts[pts.length-1][key]:0;
+ g+='<path d="'+area+'" fill="'+(opt.color||'#4a8fd4')+'" opacity=".13"/>';
+ g+='<path d="'+line+'" fill="none" stroke="'+(opt.color||'#4a8fd4')+'" stroke-width="2" stroke-linejoin="round"/>';
+ g+='<text x="'+(x(Math.max(0,n-1))+6).toFixed(1)+'" y="'+(y(last)+3).toFixed(1)+'" fill="'+(opt.color||'#4a8fd4')+'" font-size="9" text-anchor="start">'+fmtShort(last,opt.unit)+'</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+opt.aria+'" data-series="'+key+'" data-n="'+pts.length+'" data-last="'+last+'">'+g+'</svg>';
+}
+function pointTable(pts,key,unit){
+ var rows=pts.map(function(p){
+  var evs=(p.events||[]).map(function(e){return e.label;}).join('、')||'—';
+  return '<tr><td>R'+p.round+'</td><td>'+(unit==='money'?('¥'+yuan(p[key])):num(p[key]))+'</td><td>'+evs+'</td></tr>';
+ }).join('');
+ return '<table class="pttable"><thead><tr><th>轮次</th><th>数值</th><th>本轮真实事件</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function legendHtml(pt){
+ var keys={};
+ (pt||[]).forEach(function(p){(p.events||[]).forEach(function(e){keys[e.key]=e;});});
+ var ks=Object.keys(keys);
+ if(!ks.length)return '';
+ return '<div class="legend">'+ks.map(function(k){
+  return '<span><i style="background:'+keys[k].color+'"></i>'+keys[k].label+'</span>';
+ }).join('')+'</div>';
+}
+function fmtShort(v,unit){
+ if(unit==='money'){var y=v/100;return y>=10000?Math.round(y/1000)+'k':(y>=1000?Math.round(y/100)/10+'k':Math.round(y));}
+ return Math.round(v);
+}
+function radarChart(sc){
+ var cx=160,cy=104,R=74;
+ var dims=[['按期交付',sc.D],['资金',sc.F],['抗风险',sc.R],['质量',sc.Q],['客户关系',sc.T]];
+ var g='';
+ [0.25,0.5,0.75,1].forEach(function(t){
+  var pts=dims.map(function(d,i){var a=-Math.PI/2+i*2*Math.PI/5;return (cx+Math.cos(a)*R*t).toFixed(1)+','+(cy+Math.sin(a)*R*t).toFixed(1);}).join(' ');
+  g+='<polygon points="'+pts+'" fill="none" stroke="#203647" stroke-width="1"/>';
+ });
+ var poly=dims.map(function(d,i){var a=-Math.PI/2+i*2*Math.PI/5;var rr=R*Math.max(0,Math.min(100,d[1]))/100;return (cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1);}).join(' ');
+ g+='<polygon points="'+poly+'" fill="#4a8fd4" fill-opacity=".28" stroke="#8fc4f0" stroke-width="2"/>';
+ dims.forEach(function(d,i){
+  var a=-Math.PI/2+i*2*Math.PI/5;
+  var lx=cx+Math.cos(a)*(R+16),ly=cy+Math.sin(a)*(R+16);
+  g+='<circle cx="'+(cx+Math.cos(a)*R*Math.max(0,Math.min(100,d[1]))/100).toFixed(1)+'" cy="'+(cy+Math.sin(a)*R*Math.max(0,Math.min(100,d[1]))/100).toFixed(1)+'" r="2.6" fill="#8fc4f0"/>';
+  g+='<text x="'+lx.toFixed(1)+'" y="'+(ly+3).toFixed(1)+'" fill="#b3c6d8" font-size="9" text-anchor="middle">'+d[0]+'</text>';
+  g+='<text x="'+lx.toFixed(1)+'" y="'+(ly+14).toFixed(1)+'" fill="#eaf2f9" font-size="9" text-anchor="middle">'+d[1].toFixed(0)+'</text>';
+ });
+ return '<svg viewBox="0 0 320 208" role="img" aria-label="结局五维评分雷达图" data-d="'+sc.D.toFixed(1)+'" data-f="'+sc.F.toFixed(1)+'" data-r="'+sc.R.toFixed(1)+'" data-q="'+sc.Q.toFixed(1)+'" data-t="'+sc.T.toFixed(1)+'">'+g+'</svg>';
+}
+function chartBox(title,unit,pts,key,color,unitType,aria,label){
+ var box=document.createElement('div');box.className='chartbox';
+ var t=document.createElement('div');t.className='chart-title';
+ t.appendChild(el('b',null,title));t.appendChild(el('span',null,unit));
+ box.appendChild(t);
+ var holder=document.createElement('div');
+ holder.appendChild(svgNode(lineChart(pts,key,{color:color,unit:unitType,aria:aria,seriesLabel:label})));
+ box.appendChild(holder);
+ var lg=legendHtml(pts);
+ if(lg){var d=document.createElement('div');d.innerHTML=lg;box.appendChild(d);}
+ var det=document.createElement('details');
+ det.appendChild(el('summary',null,'逐轮数据与事件'));
+ var tw=document.createElement('div');tw.innerHTML=pointTable(pts,key,unitType);
+ det.appendChild(tw);box.appendChild(det);
+
+ return box;
+}
+function riskBar(st){
+ var w=document.createElement('div');w.className='riskbar';
+ riskFlags(st).forEach(function(f){var s=document.createElement('span');s.className=f[0];s.textContent=f[1];w.appendChild(s);});
+ return w;
+}
+function paintCharts(st){
+ var host=$('stCharts');
+ if(host&&!st.score){
+  host.textContent='';
+  var pts=seriesPoints();
+  if(pts.length){
+   host.appendChild(riskBar(st));
+   host.appendChild(chartBox('库存走势','可用原料 · 件',pts,'raw','#4a8fd4','qty','六轮可用原料趋势','库存'));
+   host.appendChild(chartBox('现金走势','手上现金 · 元',pts,'cash','#3fae7a','money','六轮现金趋势','现金'));
+  }
+ }
+ var eh=$('endCharts');
+ if(eh&&st.score){
+  eh.textContent='';
+  var p2=seriesPoints();
+  eh.appendChild(riskBar(st));
+  var c3=document.createElement('div');c3.className='chartbox';
+  var t3=document.createElement('div');t3.className='chart-title';
+  t3.appendChild(el('b',null,'五维评分雷达'));t3.appendChild(el('span',null,'0–100'));
+  c3.appendChild(t3);
+  var b3=document.createElement('div');b3.appendChild(svgNode(radarChart(st.score)));c3.appendChild(b3);
+  c3.appendChild(el('p','chart-note','各项满分 100 分，越靠近外圈表现越好。'));
+  eh.appendChild(c3);
+  eh.appendChild(chartBox('六轮库存趋势','可用原料 · 件',p2,'raw','#4a8fd4','qty','终局库存趋势','库存'));
+  eh.appendChild(chartBox('六轮现金趋势','手上现金 · 元',p2,'cash','#3fae7a','money','终局现金趋势','现金'));
+ }
+ paintScoreBars(st);
+}
+function paintScoreBars(st){
+ var host=$('endBars');if(!host||!st.score)return;
+ host.textContent='';
+ var sc=st.score;
+ var box=document.createElement('div');box.className='scorebar';
+ box.appendChild(el('h3',null,'五维评分（横向对比）'));
+ [['按期交付',sc.D,'#4a8fd4',0.35],['资金管理',sc.F,'#3fae7a',0.25],['抗风险',sc.R,'#8fc4f0',0.20],
+  ['质量',sc.Q,'#e6a33c',0.15],['客户关系',sc.T,'#f5c98f',0.05]].forEach(function(d){
+  var row=document.createElement('div');row.className='row';
+  row.appendChild(el('div','nm',d[0]+' '+Math.round(100*d[3])+'%'));
+  var tk=document.createElement('div');tk.className='tk';
+  var fl=document.createElement('div');fl.className='fl';
+  fl.style.background=d[2];fl.style.width=Math.max(2,Math.round(d[1]))+'%';
+  tk.appendChild(fl);row.appendChild(tk);
+  row.appendChild(el('div','vv',d[1].toFixed(1)));
+  box.appendChild(row);
+ });
+ box.appendChild(el('p','chart-note','百分比为各项权重，右侧为单项得分。'));
+ host.appendChild(box);
+}
+function networkChart(st){
+ var W=320,H=214;
+ var bIn=st.batches.filter(function(b){return b.status==='IN_TRANSIT';});
+ var bQty=bIn.reduce(function(a,b){return a+b.qty;},0);
+ var bQ=bIn.reduce(function(a,b){return a+b.qty;},0);
+ var qQ=st.batches.filter(function(b){return b.status==='QUARANTINED';}).reduce(function(a,b){return a+b.qty;},0);
+ var pend=st.batches.filter(function(b){return b.status==='ARRIVED_PENDING_INSPECTION';});
+ var pQ=pend.reduce(function(a,b){return a+b.qty;},0);
+ var undel=st.orders.reduce(function(a,o){return a+(o.created?Math.max(0,o.qty-o.delivered):0);},0);
+ var nodes=[
+  {id:'B',x:34,y:44,label:'供应商 B',val:bIn.filter(function(b){return b.supplierId==='B';}).reduce(function(a,b){return a+b.qty;},0),unit:'件在途',kind:'sup'},
+  {id:'C',x:34,y:104,label:'供应商 C',val:bIn.filter(function(b){return b.supplierId==='C';}).reduce(function(a,b){return a+b.qty;},0),unit:'件在途',kind:'sup'},
+  {id:'T',x:104,y:74,label:'在途/待验',val:bQty+pQ,unit:'件在路上',kind:'transit'},
+  {id:'F',x:104,y:150,label:'冻结仓',val:st.sources.INIT.quarantined,unit:'件未解冻',kind:'frozen'},
+  {id:'R',x:176,y:74,label:'原料仓',val:st.rawAvailable,unit:'件可用',kind:'raw'},
+  {id:'P',x:244,y:74,label:'计划产量',val:st.decisions.length?planQty(st.decisions[st.decisions.length-1],CFG):0,unit:'件',kind:'line'},
+  {id:'G',x:244,y:150,label:'成品仓',val:st.goodFG,unit:'件可发',kind:'fg'},
+  {id:'O',x:300,y:112,label:'客户待交',val:undel,unit:'件未交',kind:'order'}
+ ];
+ var pos={};nodes.forEach(function(n){pos[n.id]=n;});
+ var edges=[['B','T'],['C','T'],['T','R'],['F','R'],['R','P'],['P','G'],['G','O']];
+ var color=function(n){
+  if(n.kind==='frozen')return n.val>0?'#e6a33c':'#2a4054';
+  if(n.kind==='order')return n.val>0?'#e8503a':'#2a4054';
+  if(n.kind==='transit')return n.val>0?'#4a8fd4':'#2a4054';
+  return n.val>0?'#3fae7a':'#2a4054';
+ };
+ var g='';
+ edges.forEach(function(e){
+  var a=pos[e[0]],b2=pos[e[1]];
+  var live=(a.val>0&&b2.val>0);
+  g+='<line class="'+(live?'net-edge-live':'net-edge')+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b2.x+'" y2="'+b2.y+'"/>';
+ });
+ nodes.forEach(function(n){
+  var c=color(n);
+  g+='<circle cx="'+n.x+'" cy="'+n.y+'" r="14" fill="#0f2130" stroke="'+c+'" stroke-width="1.8"/>';
+  g+='<text x="'+n.x+'" y="'+(n.y+4)+'" class="net-val" text-anchor="middle">'+(n.val>999?Math.round(n.val/100)/10+'k':n.val)+'</text>';
+  g+='<text x="'+n.x+'" y="'+(n.y+27)+'" class="net-node-label" text-anchor="middle">'+n.label+'</text>';
+  g+='<title>'+n.label+'：'+n.val+' '+n.unit+'</title>';
+ });
+ var lg='<text x="8" y="208" fill="#7f95a8" font-size="8">● 实线表示路径，虚线表示两端有量 · k = 千件</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="供应链状态网络图（节点数值来自引擎状态）">'+g+lg+'</svg>';
+}
+function paintNetwork(st){
+ var host=$('hubNet');if(!host)return;
+ host.textContent='';
+ var t=document.createElement('div');t.className='chart-title';
+ t.appendChild(el('b',null,'供应链状态'));t.appendChild(el('span',null,'单位 · 件'));
+ host.appendChild(t);
+ var h=document.createElement('div');h.appendChild(svgNode(networkChart(st)));host.appendChild(h);
+ var c=document.createElement('p');c.className='chart-note';
+ var inTransit=st.batches.filter(function(b){return b.status==='IN_TRANSIT';}).length;
+ c.textContent='在途 '+inTransit+' 批 · 待验 '+st.batches.filter(function(b){return b.status==='ARRIVED_PENDING_INSPECTION';}).length+
+  ' 批 · 已隔离 '+st.batches.filter(function(b){return b.status==='QUARANTINED';}).length+' 批';
+ host.appendChild(c);
+}
+function svgNode(svgText){
+ var wrap=document.createElement('div');
+ wrap.innerHTML=svgText; /* 仅注入本文件内生成的静态 SVG 字符串，无外部数据 */
+ return wrap.firstChild;
+}
+
+/* ---------- 结算 ---------- */
+function paintSettle(st){
+ $('btnNext').disabled=false;
+ const round=st.round,d=st.decisions[round-1],prev=S.hist[round-1].state;
+ const entries=st.ledger.slice(prev.ledger.length);
+ const total=reason=>sum(entries.filter(e=>e.reasonCode===reason),e=>e.delta);
+ const amount=category=>sum(entries.filter(e=>e.category===category),e=>e.delta);
+ const shipped=-total('FG_SHIPPED'), produced=total('FG_PRODUCED'), cash=amount('CASH');
+ const paidOut=-sum(entries.filter(e=>e.category==='CASH'&&e.delta<0),e=>e.delta);
+ const trust=amount('TRUST'), penalties=-total('LATE_PENALTY_PAID')+total('LATE_PENALTY_PAYABLE');
+ $('stTitle').textContent='第 '+round+' 轮结算 · 已过 '+st.gameHour+' 小时';
+ $('stSummary').textContent='本轮发出 '+num(shipped)+' 件，回款 ¥'+yuan(total('CUSTOMER_RECEIPT'))+'，支出 ¥'+yuan(paidOut)+'。';
+ tiles('stKpi',[
+  ['本轮合格产出',num(produced)+' 件','计划 '+num(planQty(d,CFG))+' 件',produced<planQty(d,CFG)?'warn':''],
+  ['现金变动',(cash>=0?'+':'−')+'¥'+yuan(Math.abs(cash)),'含回款与支出',cash<0?'warn':'ok'],
+  ['累计准时交付',num(sum(st.orders,o=>o.onTimeDelivered))+' 件','总需求 8,000 件',''],
+  ['客户信任',st.trust+' / 100',trust?(trust>0?'+':'')+trust+' 分':'无变化',trust<0?'bad':trust?'ok':'']]);
+ const dl=$('stWhy');dl.textContent='';
+ function add(t,cls){dl.appendChild(el('li',cls,t));}
+ if(d.purchase){
+  const sup=CFG.suppliers[d.purchase.supplierId];
+  add(d.purchase.supplierId+' 厂已收款 ¥'+yuan(sup.unitPriceCents*d.purchase.qty)+'，预计第 '+(prev.gameHour+sup.leadHours)+' 小时到货。');
+ }
+ if(d.overtime)add('已用完本局加班机会，额外支付 ¥60,000。');
+ if(d.review)add('已提交库存复核，下轮开始时解冻。');
+ if(d.tactical==='COMMUNICATE')add('主动沟通，客户信任 +2。','pass');
+ for(const b of st.batches){
+  if(b.delayed&&b.eta===st.gameHour+12&&b.status==='IN_TRANSIT')add(b.supplierId+' 厂物流延误 12 小时，改为第 '+b.eta+' 小时到货。','na');
+  if(b.status==='ARRIVED_PENDING_INSPECTION')add(b.supplierId+' 厂 '+num(b.qty)+' 件已到货，'+(round<6?'下轮验收。':'本局来不及使用。'));
+  if(b.inspectionMode&&b.eta===prev.gameHour)add(b.supplierId+' 厂 '+num(b.qty)+' 件'+(b.detected?'整批报废，损失已付货款 ¥'+yuan(b.paidCents)+'。':'通过验收。'),b.detected?'fail':'pass');
+ }
+ if(total('OPERATING_IDLE_LOSS'))add('缺料导致空转，额外支出 ¥'+yuan(-total('OPERATING_IDLE_LOSS'))+'。','na');
+ if(total('DEFECT_FG_ESCAPED'))add('漏检造成 '+num(total('DEFECT_FG_ESCAPED'))+' 件坏件，影响质量评分。','fail');
+ if(penalties)add('未按期交齐，产生罚款 ¥'+yuan(penalties)+'。','fail');
+ if(total('STRATEGIC_ON_TIME'))add('大客户订单按期完成，信任 +3。','pass');
+ if(!dl.children.length)add(shipped?'货款的 70% 已到账，其余记入应收。':'本轮没有交付，仍需承担产线维持费。');
+ $('stNext').textContent=round===6?'72 小时已结束，查看评分和方案对比。':'剩余原料 '+num(st.rawAvailable)+' 件，'+(st.rawAvailable>=1200?'可满产 '+Math.floor(st.rawAvailable/1200)+' 轮。':'不够下一轮满产，留意解冻和验收。');
+ $('stWarn').textContent='';
+ $('btnNext').textContent=round===6?'查看结局与复盘':'进入第 '+(round+1)+' 轮';
+ const labels={OVERTIME:'加班费',OPERATING_CAPACITY_FEE:'产线维持费',OPERATING_VARIABLE_COST:'投料与电费',OPERATING_IDLE_LOSS:'空转损失',HOLDING_COST:'仓储费',CUSTOMER_RECEIPT:'客户付款',RECEIVABLE_ACCRUED:'新增应收',LATE_PENALTY_PAID:'逾期罚款',LATE_PENALTY_PAYABLE:'罚款转应付',PROCUREMENT_PAID:'采购付款',INSPECTION_FEE:'检验费',REVIEW_FEE:'解冻费',QUALITY_SCRAP_EXPENSE:'报废损失（已预付）',FG_PRODUCED:'合格产出',FG_SHIPPED:'发出成品',DEFECT_FG_ESCAPED:'漏检坏件',RAW_SCRAPPED:'报废原料'};
+ const rows=[['实际投料',num(st.rawConsumed-prev.rawConsumed)+' 件']];
+ for(const [key,name] of Object.entries(labels)){
+  const delta=total(key);if(!delta)continue;
+  const qty=['FG_PRODUCED','FG_SHIPPED','DEFECT_FG_ESCAPED','RAW_SCRAPPED'].includes(key);
+  rows.push([name,(delta<0?'−':'+')+(qty?num(Math.abs(delta))+' 件':'¥'+yuan(Math.abs(delta)))]);
+ }
+ fillRows('stRows',rows);
+}
+
+
+
+/* ---------- 结局 ---------- */
+function paintEnd(st){
+ $('endTrends').open=false;
+ var sc=st.score||computeScore(st,CFG);
+ $('endScore').textContent=String(sc.score);
+ $('endGrade').textContent='评价：'+sc.grade+(sc.redline?'（触发质量红线，封顶 74 分）':'');
+ $('endVerdict').textContent=sc.onTime===sc.demand?'全部 8,000 件订单准时交付！':sc.score>=75?'供应恢复，工厂守住了主要订单。':sc.score>=60?'撑下来了，但代价不小。':sc.score>=40?'勉强收场，客户和现金都伤了。':'这局基本没守住。';
+ var cf=computeCounterfactual(S.hist,CFG);
+ $('endCfBars').textContent='';var box=$('endCf');box.textContent='';box.classList.add('fade');
+ if(!cf.available){box.appendChild(el('p','fine',(cf.reason==='NO_SIGNIFICANT_ALTERNATIVE'?'这局没有影响足够大（差 5 分以上）的合法替代做法。':'这局没有可比的单点替代方案。')+'（已复算 '+cf.candidateCount+' 种选择）'));}
+ else{var p=cf.picked;var det=cf.detail.alternativeScoreDetail;
+  var bars=$('endCfBars');if(bars){bars.textContent='';
+   var bd=cf.detail.baseScoreDetail, ad=cf.detail.alternativeScoreDetail;
+   if(bd&&ad){
+    var metrics=[['总分',bd.score,ad.score,function(v){return v+' 分';}],
+     ['准时交付',bd.onTime,ad.onTime,function(v){return num(v)+' 件';}],
+     ['期末净经营资产',bd.netOperatingValue,ad.netOperatingValue,function(v){return '¥'+yuan(v);}]];
+    metrics.forEach(function(m){
+     var mx=Math.max(m[1],m[2],1);
+     var wrap=document.createElement('div');wrap.style.margin='7px 0 9px';
+     var head=document.createElement('div');head.className='fine';
+     head.textContent=m[0]+' · 你 '+m[3](m[1])+' / 另一条路 '+m[3](m[2]);
+     var dl=document.createElement('span');dl.className='cf-delta';
+     var diff=m[2]-m[1];dl.textContent=(diff>=0?'+':'')+(m[0]==='期末净经营资产'?('¥'+yuan(diff)):(diff+''));
+     head.appendChild(dl);wrap.appendChild(head);
+     [['你这一局',m[1],'var(--blueText)'],['另一条路',m[2],'var(--dim)']].forEach(function(row){
+      var r=document.createElement('div');r.className='cf-row';
+      r.appendChild(el('div','nm',row[0]));
+      var tk=document.createElement('div');tk.className='tk';
+      var fl=document.createElement('div');fl.className='fl';
+      fl.style.background=row[2];fl.style.width=Math.max(2,Math.round(100*row[1]/mx))+'%';
+      tk.appendChild(fl);r.appendChild(tk);
+      wrap.appendChild(r);
+     });
+     bars.appendChild(wrap);
+    });
+   }
+  }
+  box.appendChild(el('p',null,'第 '+p.round+' 轮如果你把「'+({purchase:'采购',utilization:'产线档位',allocation:'先发给谁',review:'冻结库存',overtime:'加班安排'})[p.field]+'」改成 '+
+   describeAlt(p.field,p.alternative)+'，同样的外部条件下总分从 '+cf.baseScore+' 变成 '+p.alternativeScore+'（差 '+p.delta+' 分），准时交付 '+num(det.onTime)+' 件。'+(p.downgraded?'后续动作被迫降级，已标注。':'')));}
+ fillRows('endDims',[
+  ['按期交付','0.35',sc.D.toFixed(1),'准时交了 '+num(sc.onTime)+' / '+num(sc.demand)+' 件'],
+  ['资金管理','0.25',sc.F.toFixed(1),'期末净资产 ¥'+yuan(sc.netOperatingValue)+'（基准 ¥'+yuan(CFG.financeBaselineCents)+'）'],
+  ['抗风险','0.20',sc.R.toFixed(1),'最低库存覆盖 '+st.minCoverRounds+' 轮，缺料停产 '+st.starvedRounds+' 轮'],
+  ['质量','0.15',sc.Q.toFixed(1),'流出去的坏成品 '+num(st.escapedDefects)+' 件'],
+  ['客户关系','0.05',sc.T.toFixed(1),'终局信任']]);
+ var unitCost=CFG.rawUnitCostCents;
+ var idleRaw=st.rawAvailable, idleFrz=st.rawQuarantined, idleFG=st.goodFG;
+ var rawMoney=sum(Object.values(st.sources),s=>s.available*s.unitCostCents),
+ frzMoney=sum(Object.values(st.sources),s=>s.quarantined*s.unitCostCents),
+ transitMoney=sum(st.batches.filter(b=>b.status==='IN_TRANSIT'),b=>b.paidCents), fgMoney=idleFG*(unitCost+CFG.variableCostPerUnitCents);
+ tiles('endIdle',[
+  ['没用掉的原料',num(idleRaw)+' 件','占用 ¥'+yuan(rawMoney),idleRaw>0?'warn':''],
+  ['压着没验的货',num(idleFrz)+' 件','占用 ¥'+yuan(frzMoney)+'（没解冻就用不上）',idleFrz>0?'bad':''],
+  ['做出来没发出去',num(idleFG)+' 件','占用 ¥'+yuan(fgMoney),idleFG>0?'warn':''],
+  ['客户欠你',('¥'+yuan(st.arCents)),'72 小时内收不回来',''],
+  ['你还欠别人',('¥'+yuan(st.apCents+st.debtCents)),'罚款/仓储欠账',''],
+  ['合计压住的货值','¥'+yuan(rawMoney+frzMoney+fgMoney+transitMoney),'这些钱在 72 小时里动不了','']]);
+ $('endIdleNote').textContent='合计含在途预付款 ¥'+yuan(transitMoney)+'。原料按各批次单价计，初始冻结库存未解冻的部分不计入净经营资产。';
+ $('endTrends').ontoggle=function(){if(this.open)paintCharts(st);};paintScoreBars(st);
+ fillRows('endOrders',st.orders.map(function(o){return [o.customerType==='strategic'?'大客户':'普通客户',num(o.qty),num(o.delivered),num(o.onTimeDelivered),'¥'+yuan(o.penaltyAccruedCents)];}));
+}
+
+/* ---------- 动作与提交 ---------- */
+function blankDraft(){return {strategy:'DELIVERY',utilization:1,allocation:'DUE_FIRST',purchase:null,review:false,inspectMode:'basic',communicate:false};}
+function currentAction(){
+ const d=S.draft;
+ return {strategy:d.strategy,utilization:d.utilization,allocation:d.allocation,purchase:d.purchase,review:d.review,overtime:!!d.overtime,inspectMode:d.inspectMode,tactical:d.communicate?{type:'COMMUNICATE'}:null};
+}
+function estimate(a,st){
+ const planned=planQty(a,CFG);
+ const available=st.rawAvailable+sum(pendingBatches(st),b=>b.qty);
+ const actual=Math.min(planned,available);
+ return CFG.capacityFeeCents+(a.overtime?CFG.overtimeFee:0)+CFG.variableCostPerUnitCents*actual+CFG.idlePenaltyPerUnitCents*(planned-actual)
+  +(a.purchase?CFG.suppliers[a.purchase.supplierId].unitPriceCents*a.purchase.qty:0)
+  +(a.review?CFG.reviewCostCents:0)+inspectionCost(st,a.inspectMode,CFG);
+}
+function describeAct(a){
+ const parts=['产能 '+(a.utilization*100)+'%',describeAlt('allocation',a.allocation)];
+ if(a.purchase)parts.push('买 '+a.purchase.supplierId+' '+num(a.purchase.qty)+' 件');
+ if(a.overtime)parts.push('加班 +1,000 件');
+ if(a.review)parts.push('申请解冻');
+ if(a.communicate||a.tactical)parts.push('沟通');
+ return parts.join(' · ');
+}
+
+function describeAlt(f,v){if(f==='overtime')return v?'加班赶工':'取消加班';if(f==='review')return v?'申请解冻':'暂缓解冻';if(f==='utilization')return (v*100)+'% 产线';if(f==='allocation')return v==='STRATEGIC'?'先给大客户':v==='NORMAL'?'先给普通客户':'按到期先后';
+ if(!v)return '不采购';return '买 '+v.supplierId+' '+num(v.qty)+' 件';}
+
+/* ---------- 开发者面板 ---------- */
+function invReport(){
+ var out=[],st=S.game;if(!st)return out;
+ function chk(id,label,pass,detail){out.push({id:id,label:label,pass:pass,detail:detail});}
+ var rawOk=true,bad=[];Object.keys(st.sources).forEach(function(k){var s=st.sources[k];
+  if(s.initial+s.arrived!==s.available+s.quarantined+s.consumed+s.scrapped){rawOk=false;bad.push(k);}});
+ chk('INV-RAW-01','原料按来源守恒',rawOk,rawOk?'全部来源守恒':'不守恒：'+bad.join(','));
+ var cs=st.ledger.filter(function(e){return e.category==='CASH';}).reduce(function(a,e){return a+e.delta;},0);
+ chk('INV-CASH-01','现金变化 = 账本 CASH 求和，且不为负',cs===st.cashCents-CFG.initialCashCents&&st.cashCents>=0,'Δ账本 ¥'+yuan(cs)+' / Δ状态 ¥'+yuan(st.cashCents-CFG.initialCashCents));
+ var led=st.ledger.every(function(e){return e.before+e.delta===e.after;});
+ chk('INV-LEDGER-01','每笔账本 前+变动=后',led,st.ledger.length+' 条');
+ var ord=true;st.orders.forEach(function(o){if(o.delivered>o.qty||o.penaltyAccruedCents>Math.round(o.qty*o.unitPriceCents*o.capFrac))ord=false;});
+ chk('INV-ORD-01','交付不超量且罚款不越封顶',ord,st.orders.map(function(o){return o.id+' '+o.delivered+'/'+o.qty;}).join(' · '));
+ var arr=true,msg=[];st.batches.forEach(function(b){var ar=Math.ceil(b.eta/CFG.roundHours),u=0;
+  for(var r=1;r<=CFG.rounds;r++){var m=st.consumedByRound[String(r)]||{};if(m[b.id]>0){u=r;break;}}
+  if(u>0&&u<=ar){arr=false;msg.push(b.id);}msg.push(b.id+' 到货轮 R'+ar+', 消耗 '+(u?('R'+u):'未用'));});
+ chk('INV-ARR-01','轮末到货未用于刚结束轮次',arr,msg.join('；'));
+ var dang=st.events.filter(function(e){return /^(?:E4:delay|ARRIVAL|E3:[a-z]+):/.test(e);}).filter(function(e){return !st.batches.some(function(b){return e.indexOf(b.id)>=0;});});
+ chk('INV-EVT-01','事件只引用真实存在的批次',dang.length===0,st.events.length+' 条事件，悬空 '+dang.length);
+ var gr=st.score?st.score.grade===gradeOf(st.score.score,CFG):true;
+ chk('INV-GRADE-01','存储等级与 gradeOf(score) 一致',gr,st.score?('分数 '+st.score.score+' → '+st.score.grade):'未结束');
+ return out;}
+function paintDev(){
+ var ul=$('devInv');if(!ul)return;ul.textContent='';
+ invReport().forEach(function(x){var li=document.createElement('li');li.className=x.pass?'pass':'fail';
+  li.textContent=(x.pass?'通过　':'不通过　')+x.id+'　'+x.label+'　→　'+x.detail;ul.appendChild(li);});
+ var li2=document.createElement('li');li2.className='na';
+ li2.textContent='待点按　INV-DET-01 三次重放：点下方按钮执行（会完整重跑三局，约 1 秒）。';ul.appendChild(li2);
+ var st=S.game;if(!st)return;
+ fillRows('devLedger',st.ledger.map(function(e){var money=e.category==='CASH'||e.category==='AR'||e.category==='AP'||e.category==='DEBT'||e.category==='PREPAID'||e.reasonCode==='QUALITY_SCRAP_EXPENSE';
+  function f(v){return money?yuan(v):num(v);}return [e.round,e.category,e.reasonCode,e.referenceId,f(e.before),f(e.delta),f(e.after),e.formulaId||''];}));
+ fillRows('devBatches',st.batches.map(function(b){return [b.id,num(b.qty),b.eta+'h',b.status,b.inspectionMode||'—',b.delayed?'是':'否'];}));
+ var env=[['配置版本',CFG.configVersion],['引擎版本',CFG.engineVersion],['存档 schema',CFG.schemaVersion],
+  ['存档状态',S.storage],['localStorage',(window.crypto?'crypto 可用':'crypto 不可用')],
+  ['视口',innerWidth+'×'+innerHeight],['本局种子',st.seed]];
+ var tb=$('devEnv');if(tb){tb.textContent='';env.forEach(function(r){var tr=document.createElement('tr');
+  var a=document.createElement('td');a.textContent=r[0];var b2=document.createElement('td');b2.textContent=String(r[1]);tr.appendChild(a);tr.appendChild(b2);tb.appendChild(tr);});}
+}
+function selfTest(){
+ var ul=$('devInv');if(!ul)return;ul.textContent='';
+ invReport().forEach(function(x){var li=document.createElement('li');li.className=x.pass?'pass':'fail';
+  li.textContent=(x.pass?'通过　':'不通过　')+x.id+'　'+x.label+'　→　'+x.detail;ul.appendChild(li);});
+ var seed=S.game?S.game.seed:20261206;
+ function pol(st,r){return {strategy:'DELIVERY',utilization:1,allocation:'DUE_FIRST',purchase:r===1?{supplierId:'B',qty:2000}:null,review:r===1,inspectMode:'basic',inspection:{},tactical:null};}
+ var digs=[];
+ for(var i=0;i<3;i++){var st=initialState(CFG,seed);var ok=true;
+  for(var r=1;r<=CFG.rounds;r++){var res=simulateRound(st,pol(st,r),CFG);if(!res.ok){ok=false;break;}st=res.state;
+   {var n=dispatch(st,{type:'NEXT_ROUND',commandId:'ST'+r+':'+seed+':'+i},CFG);if(n.ok)st=n.state;}}
+  digs.push(ok?(JSON.stringify(st.ledger)+JSON.stringify(st.sources)+JSON.stringify(st.score)):'FAIL');}
+ var det=digs[0]===digs[1]&&digs[1]===digs[2]&&digs[0]!=='FAIL';
+ var li=document.createElement('li');li.className=det?'pass':'fail';
+ li.textContent=(det?'通过　':'不通过　')+'INV-DET-01　同种子同动作三次完整重放逐字节相同　→　'+(det?'三次一致':'不一致');
+ ul.appendChild(li);
+ if(S.game&&S.game.phase==='FINISHED'){var cf=computeCounterfactual(S.hist,CFG);
+  var l2=document.createElement('li');l2.className='na';
+  l2.textContent='CF-01　反事实候选 '+cf.candidateCount+' 个'+(cf.available?('，选中 '+cf.picked.field+'@R'+cf.picked.round+' Δ'+cf.picked.delta):'，'+cf.reason);
+  ul.appendChild(l2);}
+}
+
+/* ---------- 渲染与事件 ---------- */
+function paintTitle(){
+ const ex=loadSaved(),has=!!(ex&&ex.state&&!ex.corrupt&&!ex.mismatch);
+ const c=$('btnContinue'),n=$('btnStart');
+ c.hidden=!has;n.textContent=has?'新游戏':'开始游戏';
+ c.classList.toggle('primary',has);n.classList.toggle('primary',!has);
+ if(has)c.textContent=ex.state.phase==='FINISHED'?'查看上局复盘':'继续第 '+ex.state.round+' 轮';
+ const best=bestScore();
+ $('titleStatus').textContent=(best===null?'约 5 分钟一局':'最高纪录 '+best+' 分')+'　·　自动存档　·　离线可玩';
+}
+function render(persist=true){
+ const st=S.game, phase=S.started&&st?st.phase:null;
+ const playing=!!phase;
+ document.body.classList.toggle('playing',playing);
+ document.querySelector('.bar').hidden=!playing;
+ show('sTitle',!playing);show('board',playing);show('footNote',playing);
+ show('sOpen',phase==='OPENING');show('sHub',playing&&phase!=='FINISHED');
+ show('sRound',phase==='DECISION');show('sSettle',phase==='RESULT');
+ show('sEnd',phase==='FINISHED');show('sDev',playing);
+ window.scrollTo(0,0);
+ if(!playing){paintTitle();return;}
+ paintTop(st);
+ $('hubPanel').open=window.innerWidth>=860;
+ for(const id of ['openFine','rFineWrap','billPanel','trendPanel'])$(id).open=false;
+ $('sDev').querySelector('details').open=false;
+ if(phase!=='FINISHED')paintHub(st);
+ if(phase==='OPENING')paintOpen(st);
+ if(phase==='DECISION'){paintRound(st);paintInspect(st);}
+ if(phase==='RESULT')paintSettle(st);
+ if(phase==='FINISHED'){
+  paintEnd(st);
+  const old=bestScore(),best=Math.max(old||0,st.score.score);
+  try{localStorage.setItem(SAVE_KEY+'.best',String(best));}catch(e){}
+  $('record').textContent='准时交付 '+num(st.score.onTime)+' / '+num(st.score.demand)+' 件　·　'+(old!==null&&st.score.score>old?'刷新纪录！':'最高分 '+best);
+ }
+ if(persist)show('saveWarning',!save()&&!S.conflict);
+}
+
+function paintOpen(st){
+ var c0=estimate({utilization:S.openU,purchase:{supplierId:'B',qty:CFG.openingPurchase.qty},review:S.openReview},st);
+ var c1=estimate({utilization:S.openU,purchase:null,review:S.openReview},st);
+ $('c0pay').textContent='本轮预计支出 ¥'+yuan(c0);
+ $('c1pay').textContent='本轮预计支出 ¥'+yuan(c1);
+ $('optRush').setAttribute('aria-pressed',String(S.openingOption==='RUSH'));
+ $('optWait').setAttribute('aria-pressed',String(S.openingOption==='WAIT'));
+ seg('openU',[{label:'停产',value:0},{label:'50%',value:0.5},{label:'75%',value:0.75},{label:'100%',value:1}],S.openU,function(v){S.openU=v;paintOpen(st);});
+ var rb=$('openReview');rb.setAttribute('aria-pressed',String(S.openReview));
+ rb.textContent=(S.openReview?'已选择：':'')+'花 ¥4,000 先把仓库那批货提前解冻';
+ $('openCostLine').textContent='本轮预计支出 ¥'+yuan(S.openingOption==='RUSH'?c0:c1)+'（'+(S.openingOption==='RUSH'?'买 B 2000 件 + ':'')+'开 '+(S.openU*100)+'% 产线'+(S.openReview?' + 解冻':'')+'）';
+ if(!S.openingOption)$('openCostLine').textContent='选择上方方案后确认，确认前可随时更改。';
+ var bop=$('btnOpen');bop.disabled=!S.openingOption;bop.classList.remove('busy');
+ bop.textContent=!S.openingOption?'确认，开始第 1 轮':(S.openingOption==='RUSH'?'马上抢一批，并结算第 1 轮':'先不抢，直接结算第 1 轮');
+}
+function commit(payload,cmdId){
+ var r=dispatch(S.game,{type:'CONFIRM_ROUND',commandId:cmdId,payload:payload},CFG);
+ if(!r.ok)return r;
+ S.hist.push({round:S.game.round,state:JSON.parse(JSON.stringify(S.game)),action:payload,result:roundStats(r.state)});
+ S.game=r.state;return r;}
+
+$('optRush').addEventListener('click',function(){S.openingOption='RUSH';paintOpen(S.game);});
+$('optWait').addEventListener('click',function(){S.openingOption='WAIT';paintOpen(S.game);});
+$('openReview').addEventListener('click',function(){S.openReview=!S.openReview;paintOpen(S.game);});
+$('btnOpen').addEventListener('click',function(){
+ var st=S.game;this.disabled=true;this.classList.add('busy');this.textContent='结算中…';
+ var payload={openingOption:S.openingOption,strategy:'DELIVERY',utilization:S.openU,allocation:'DUE_FIRST',
+  purchase:S.openingOption==='RUSH'?{supplierId:CFG.openingPurchase.supplierId,qty:CFG.openingPurchase.qty}:null,
+  review:S.openReview,inspectMode:'basic',inspection:{},tactical:null};
+ var r=commit(payload,'R1:'+st.seed);
+ if(!r.ok){$('openErr').textContent='提交被拒绝：'+r.error.message;this.disabled=false;this.classList.remove('busy');paintOpen(st);paintDev();return;}
+ S.draft=blankDraft();render();});
+$('dPurSup').addEventListener('change',function(){
+ const id=this.value;
+ S.draft.purchase=id==='NONE'?null:{supplierId:id,qty:Math.min(limitFor(S.game,id),S.draft.purchase?.qty||1200)};
+ paintRound(S.game);
+});
+$('dPurQty').addEventListener('input',function(){
+ if(!S.draft.purchase)return;
+ S.draft.purchase.qty=Number(this.value);
+ paintPreview(S.game);
+});
+$('dAlloc').addEventListener('change',function(){S.draft.allocation=this.value;paintPreview(S.game);});
+$('dReview').addEventListener('click',function(){S.draft.review=!S.draft.review;paintRound(S.game);});
+$('communicate').addEventListener('click',function(){S.draft.communicate=!S.draft.communicate;paintRound(S.game);});
+$('btnDecide').addEventListener('click',function(){
+ const st=S.game;
+ this.disabled=true;
+ const r=commit(currentAction(),'R'+st.round+':'+st.seed);
+ if(!r.ok){paintRound(st);$('rErr').textContent=r.error.message;return;}
+ render();
+});
+
+$('btnNext').addEventListener('click',function(){
+ if(this.disabled)return;this.disabled=true;
+ var r=dispatch(S.game,{type:'NEXT_ROUND',commandId:'N'+S.game.round+':'+S.game.seed},CFG);
+ if(!r.ok){$('stWarn').textContent='推进失败：'+r.error.message;this.disabled=false;paintDev();return;}
+ S.game=r.state;
+ if(S.game.phase==='DECISION')S.draft=blankDraft();
+ render();});
+function bestScore(){
+ try{const v=localStorage.getItem(SAVE_KEY+'.best');return v===null?null:Number(v);}catch(e){return null;}
+}
+function startNew(seed){
+ if(seed===undefined)seed=window.crypto&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]:Date.now()>>>0;
+ S.started=true;S.game=initialState(CFG,seed);S.hist=[];S.openingOption=null;S.openU=1;S.openReview=false;S.draft=blankDraft();
+ $('openErr').textContent='';render();
+}
+function resume(){
+ const ex=loadSaved();
+ if(!ex||!ex.state||ex.mismatch||ex.corrupt)return false;
+ try{
+  const hist=rebuildHistory(ex.state);
+  if(!hist||!['OPENING','DECISION','RESULT','FINISHED'].includes(ex.state.phase))return false;
+  S.hist=hist;S.game=ex.state;S.baseRev=ex.revision;S.revision=S.baseRev;
+  S.started=true;S.draft=blankDraft();S.openU=1;S.openReview=false;S.openingOption=null;
+  hideConflict();render(false);return true;
+ }catch(e){return false;}
+}
+$('home').onclick=()=>{if(S.conflict){$('conflictBar').scrollIntoView();return;}S.started=false;render(false);};
+$('btnRestart').onclick=()=>startNew();
+$('retry').onclick=()=>startNew(S.game.seed);
+$('btnStart').onclick=()=>{
+ const ex=loadSaved();
+ S.baseRev=ex&&typeof ex.revision==='number'?ex.revision:-1;
+ if(ex&&ex.state&&ex.state.phase!=='FINISHED'&&ex.state.decisions?.length){
+  $('confirmNew').returnValue='';$('confirmNew').showModal();
+ }else startNew();
+};
+$('confirmNew').onclose=()=>{if($('confirmNew').returnValue==='new')startNew();};
+document.querySelectorAll('.help').forEach(btn=>btn.onclick=()=>$('rules').showModal());
+$('btnContinue').onclick=()=>{if(!resume())$('titleStatus').textContent='存档无法读取，请重新开局。';};
+$('btnSelfTest').onclick=selfTest;
+$('sDev').querySelector('details').ontoggle=function(){if(this.open)paintDev();};
+$('trendPanel').ontoggle=function(){if(this.open&&S.game.phase==='RESULT')paintCharts(S.game);};
+$('cfLoad').onclick=()=>{if(!resume())$('cfText').textContent='无法读取最新进度，可保留本页。';};
+$('cfKeep').onclick=()=>{if(save(true))render(false);else show('saveWarning',true);};
+function checkSave(){
+ if(!S.started){paintTitle();return;}
+ const ex=readExisting();
+ if(ex&&ex.revision>S.baseRev&&ex.tabId!==TAB)showConflict(ex,true);
+}
+window.addEventListener('storage',e=>{if(e.key===SAVE_KEY)checkSave();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSave();});
+render(false);
+
+
+/* 用固定种子绘制像素港区，封面只绘制一次，独立于经营随机数。 */
+(function drawPort(){
+ const ctx=$('skyline').getContext('2d');
+ let seed=727;
+ function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(n*seed/4294967296);}
+ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+ function line(x,y,x1,y1,c,size=1){
+  const n=Math.max(Math.abs(x1-x),Math.abs(y1-y),1);
+  for(let i=0;i<=n;i++)rect(x+(x1-x)*i/n,y+(y1-y)*i/n,size,size,c);
+ }
+ function disc(x,y,r,c){
+  for(let i=-r;i<=r;i++){const a=Math.round(Math.sqrt(r*r-i*i));rect(x-a,y+i,a*2+1,1,c);}
+ }
+ function halo(x,y,r,c){
+  const gradient=ctx.createRadialGradient(x,y,0,x,y,r);gradient.addColorStop(0,c);gradient.addColorStop(1,'transparent');rect(x-r,y-r,r*2,r*2,gradient);
+ }
+ const sky=ctx.createLinearGradient(0,0,0,312);
+ ['#11182d','#343457','#915166','#ff905b','#ffd17c'].forEach((c,i)=>sky.addColorStop(i/4,c));
+ rect(0,0,800,315,sky);
+ for(let i=0;i<180;i++)rect(rnd(800),rnd(115),1,1,'#ffeac966');
+ halo(558,196,185,'#ff9824dd');
+ disc(558,197,47,'#ffea9c');disc(558,196,45,'#fff1b3');
+ for(let i=0;i<72;i++){
+  const x=rnd(830),y=rnd(250),w=14+rnd(90);
+  const c=y<120?'#302a4a70':'#a3434544';
+  for(let j=0;j<8;j++)rect(x+rnd(w)-w,y+rnd(9),rnd(w),1+rnd(4),c);
+  rect(x-w,y+10,w,1,'#ffbc7b66');
+ }
+ for(let k=0;k<3;k++){
+  let y=0;
+  for(let x=0;x<800;x++){
+   y=Math.max(-12,Math.min(12,y+rnd(5)-2));
+   const top=231+19*k+y+Math.sin(x/33+k)*14+Math.sin(x/11)*4;
+   rect(x,top,1,100,['#bd5e56','#8d4751','#614052'][k]);
+  }
+ }
+ const light='#ffd381',dark='#191d32',steel='#34314a',ink='#0e1627',rim='#ca6346';
+ function building(x,base,w,h,c,bright){
+  const y=base-h;
+  rect(x,y,w,h,c);rect(x,y,w,1,rim);rect(x,y,2,h,'#ef99604d');
+  if(rnd(2)){rect(x+3,y-4,Math.floor(w/2),4,c);rect(x+5,y-8,1,5,c);}
+  for(let j=y+4;j<base-3;j+=6)for(let i=x+3;i<x+w-3;i+=5)
+   if(rnd(5)<2)rect(i,j,3,2,rnd(4)?bright:light);
+ }
+ for(let x=0;x<800;x+=9)building(x,307,10+rnd(20),15+rnd(49),'#55364b','#be5c51');
+ function beacon(x,y){halo(x,y,10,'#ff321a99');rect(x-1,y-1,3,2,'#ff5633');rect(x,y-1,1,1,'#ffe592');}
+ function chimney(x,base,height,w){
+  const top=base-height;
+  for(let i=0;i<23;i++){
+   const a=x+i*4,b=top-8-i*3-Math.sin(i*.5)*4;
+   disc(a,b,6+i,'#4b375048');disc(a+4,b-5,4+i,'#48334c50');
+  }
+  rect(x-w/2,top,w,height,dark);
+  rect(x-w/2,top,2,height,rim);rect(x-w/2+2,top,w*.33,height,steel);
+  for(let y=top+6;y<top+height*.56;y+=23){
+   rect(x-w/2,y,w,9,'#873a3d');rect(x-w/2,y,5,9,'#ed7850');
+   rect(x-w/2-3,y-5,w+6,2,ink);
+   for(let k=0;k<=w+5;k+=4)rect(x-w/2-3+k,y-9,1,5,dark);
+   rect(x-w/2-3,y-9,w+6,1,dark);
+  }
+  rect(x-w/2-1,top-3,w+2,4,ink);beacon(x,top-5);
+ }
+ chimney(624,291,177,14);chimney(658,291,155,12);chimney(750,295,126,10);
+ function crane(x,y,s,c){
+  function l(a,b,d,e,w=1){line(x+a*s,y+b*s,x+d*s,y+e*s,c,w);}
+  l(-29,142,-4,32,5);l(27,142,3,32,5);l(-17,92,18,92,4);
+  l(-38,30,53,30,6);l(4,30,18,-13,3);l(-5,30,18,-13,2);
+  l(-35,29,18,-13);l(18,-13,100,12);l(18,-13,58,24);
+  l(14,32,103,11,3);l(14,24,103,6,2);
+  for(let a=14;a<98;a+=8){const b=24-(a-14)/5;l(a,b,a+4,b+6);l(a+4,b+6,a+8,b-2);}
+  l(87,15,87,53);l(92,15,92,53);l(82,54,96,54,3);
+  rect(x-32*s,y+21*s,14*s,10*s,c);rect(x+11*s,y+32*s,14*s,10*s,c);
+  rect(x+18*s,y+33*s,6*s,4*s,light);beacon(x+18*s,y-13*s);
+ }
+ crane(375,194,.78,steel);crane(442,167,1,dark);
+ for(let x=0;x<790;x+=24)building(x,306,20+rnd(35),12+rnd(28),steel,'#be614a');
+ for(let i=0;i<7;i++){
+  const x=570+i*29,y=206+rnd(35);
+  rect(x,y,10,95,dark);rect(x,y,3,90,'#914449');rect(x+3,y-9,4,10,dark);
+  for(let j=0;j<6;j++)rect(x-3,y+j*9,16,2,ink);
+  line(x+5,y+5,x+28,y+5,dark,3);line(x+28,y+5,x+28,300,dark,3);
+  beacon(x+4,y-10);
+ }
+ for(let x=504;x<820;x+=36)building(x,309,50,22+rnd(44),dark,'#cb6b49');
+ for(let x=0;x<800;x+=18){rect(x,303,19,8,ink);rect(x,302,2,1,light);if(rnd(3)===0)halo(x,302,9,'#ff782988');}
+ rect(0,311,800,139,'#34334b');
+ for(let i=0;i<3700;i++){
+  const x=rnd(800),y=311+rnd(84);
+  rect(x,y,rnd(23),1,Math.abs(x-551)<rnd(67)?(rnd(2)?'#ffa856':'#de6940'):['#191e36','#222a44','#644359','#93525a'][rnd(4)]);
+ }
+ for(let x=0;x<800;x+=34)if(rnd(2))for(let y=0;y<49;y+=2)rect(x+rnd(6),311+y,rnd(6),1,'#ffc56899');
+ function container(x,y,w,c){
+  rect(x,y,w,24,ink);rect(x+1,y+1,w-3,21,c);rect(x,y,w,1,rim);
+  for(let i=4;i<w-3;i+=4){rect(x+i,y+3,2,17,'#090e2166');rect(x+i+2,y+3,1,17,'#ffa36b33');}
+  rect(x+4,y+4,8,3,'#f4bb7d99');
+ }
+ for(let k=0;k<3;k++)for(let x=484+k*81;x<805;x+=56)container(x,379-k*24,55,['#883b36','#23334c','#494158','#bc542f'][rnd(4)]);
+ rect(0,402,800,48,ink);
+ for(let x=345;x<800;x+=19)rect(x,403,13,1,'#dc7549');
+ function pole(x,y){
+  rect(x-2,y,5,414-y,ink);rect(x-2,y,1,414-y,rim);line(x,y+14,x-18,y-6,ink,2);
+  rect(x-27,y-7,11,3,ink);halo(x-22,y-3,32,'#ff8c2488');rect(x-26,y-4,9,2,'#ffe595');
+ }
+ pole(727,247);pole(463,291);
+ for(let i=0;i<2;i++)for(let x=463;x<800;x++){
+  const t=(x-463)/264;
+  rect(x,302+i*6-t*44+Math.sin(t*Math.PI)*27,1,1,ink);
+ }
+})();
+
+</script>
+</body>
+</html>

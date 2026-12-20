@@ -1,0 +1,16 @@
+{
+  "name": "supply-chain-72h",
+  "version": "1.0.0",
+  "private": true,
+  "description": "断供72小时，一款离线可玩的供应链危机经营模拟游戏。",
+  "author": "Wendy-Q-W",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.cjs",
+    "test": "node tests/project.cjs && node tests/engine.cjs",
+    "build": "node scripts/build.cjs"
+  }
+}
