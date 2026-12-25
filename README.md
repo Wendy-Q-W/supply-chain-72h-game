@@ -4,7 +4,7 @@
 
 一款供应链危机经营模拟游戏。核心供应商突然停产，你要在 72 小时内安排采购、生产和交付，守住工厂的现金与客户信任。
 
-纯 HTML、CSS 和 JavaScript 实现，支持手机与电脑。直接打开 `index.html` 即可游玩，无需安装依赖。
+纯 HTML、CSS 和 JavaScript 实现，支持手机与电脑。直接打开 `[index.html](https://wendy-q-w.github.io/supply-chain-72h-game/)` 即可游玩，无需安装依赖。
 
 ![游戏封面与工业港区像素场景](docs/preview.png)
 
